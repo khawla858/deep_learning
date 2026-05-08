@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<h1>👤 Welcome {{ user[0] }}</h1>
+
+<h3>📧 Email: {{ user[1] }}</h3>
+<h3>🔑 Role: {{ user[2] }}</h3>
+
+<hr>
+
+<h2>🕒 Attendance</h2>
+<table border="1">
+<tr>
+    <th>Date</th>
+    <th>Check In</th>
+    <th>Check Out</th>
+    <th>Status</th>
+</tr>
+
+{% for a in attendance %}
+<tr>
+    <td>{{ a[0] }}</td>
+    <td>{{ a[1] }}</td>
+    <td>{{ a[2] }}</td>
+    <td>{{ a[3] }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<hr>
+
+<h2>📢 Notifications</h2>
+
+<ul>
+{% for n in notifications %}
+    <li>{{ n[0] }}</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>

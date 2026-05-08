@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Employé</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.15);
+      --text: #e6edf3;
+      --text2: #8b949e;
+      --text3: #6e7681;
+      --amber: #f0a500;
+      --amber2: #fbbf24;
+      --amber-dim: rgba(240,165,0,0.12);
+      --green: #3fb950;
+      --green-dim: rgba(63,185,80,0.12);
+      --red: #f85149;
+      --red-dim: rgba(248,81,73,0.1);
+      --blue: #58a6ff;
+      --blue-dim: rgba(88,166,255,0.1);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo span {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sidebar-logo small {
+      display: block;
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-section {
+      padding: 16px 12px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      margin: 1px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--bg3); color: var(--text); }
+    .nav-item.active { background: var(--amber-dim); color: var(--amber); font-weight: 500; }
+    .nav-item .icon { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+    .nav-item.active .icon { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--amber);
+      color: #000;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg3);
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--amber-dim);
+      border: 1.5px solid var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber);
+      flex-shrink: 0;
+      font-family: 'DM Mono', monospace;
+    }
+    .user-pill-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.2; }
+    .user-pill-role { font-size: 11px; color: var(--text3); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-greeting { font-size: 14px; color: var(--text2); }
+    .topbar-greeting strong { color: var(--text); font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    #live-clock {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--amber);
+      background: var(--amber-dim);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(240,165,0,0.2);
+    }
+    .topbar-date { font-size: 13px; color: var(--text3); }
+
+    /* ── CONTENT ── */
+    .content { padding: 28px 32px; flex: 1; }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 14px;
+    }
+
+    /* ── TODAY CARD ── */
+    .today-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .today-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--green);
+      border-radius: 4px 0 0 4px;
+    }
+    .today-status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-dim);
+      flex-shrink: 0;
+    }
+    .today-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+    .today-time { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); }
+    .today-sep { width: 1px; height: 40px; background: var(--border); margin: 0 4px; }
+    .today-badge {
+      margin-left: auto;
+      background: var(--green-dim);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(63,185,80,0.2);
+    }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border2); }
+    .stat-label { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+    .stat-value { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; }
+    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 6px; }
+    .stat-bar { height: 3px; background: var(--bg3); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+    /* ── TABLE ── */
+    .table-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .table-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .table-filter {
+      display: flex;
+      gap: 8px;
+    }
+    .filter-btn {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .filter-btn:hover, .filter-btn.active { background: var(--amber-dim); color: var(--amber); border-color: rgba(240,165,0,0.3); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--bg3); }
+    th {
+      text-align: left;
+      padding: 11px 22px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+    td {
+      padding: 13px 22px;
+      font-size: 13px;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+    tbody tr { transition: background 0.1s; }
+    tbody tr:hover { background: var(--bg3); }
+    .td-mono { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text2); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .badge.present { background: var(--green-dim); color: var(--green); }
+    .badge.present .badge-dot { background: var(--green); }
+    .badge.late { background: rgba(240,165,0,0.12); color: var(--amber); }
+    .badge.late .badge-dot { background: var(--amber); }
+    .badge.absent { background: var(--red-dim); color: var(--red); }
+    .badge.absent .badge-dot { background: var(--red); }
+
+    .duration-chip {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--blue);
+      background: var(--blue-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* ── ACTIONS ── */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .action-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-card:hover { border-color: var(--amber); background: var(--amber-dim); transform: translateY(-1px); }
+    .action-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-card:hover .action-icon { background: rgba(240,165,0,0.2); }
+    .action-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .action-desc { font-size: 12px; color: var(--text3); }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .content > * { animation: fadeUp 0.4s ease both; }
+    .content > *:nth-child(1) { animation-delay: 0.05s; }
+    .content > *:nth-child(2) { animation-delay: 0.1s; }
+    .content > *:nth-child(3) { animation-delay: 0.15s; }
+    .content > *:nth-child(4) { animation-delay: 0.2s; }
+    .content > *:nth-child(5) { animation-delay: 0.25s; }
+    .content > *:nth-child(6) { animation-delay: 0.3s; }
+
+    .empty-row td { text-align: center; color: var(--text3); padding: 32px; font-size: 13px; }
+
+    /* ── PAGINATION ── */
+    .table-footer {
+      padding: 12px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text3);
+    }
+    .page-btns { display: flex; gap: 6px; }
+    .page-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover { background: var(--bg3); color: var(--text); }
+    .page-btn.active { background: var(--amber-dim); color: var(--amber); border-color: rgba(240,165,0,0.3); }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--amber);
+    }
+    .modal-body {
+      color: var(--text2);
+      line-height: 1.6;
+    }
+    .modal-close {
+      margin-top: 20px;
+      padding: 8px 16px;
+      background: var(--amber);
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .profile-detail {
+      margin: 12px 0;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-label {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .profile-value {
+      color: var(--text2);
+      font-family: 'DM Mono', monospace;
+    }
+    /* Animation pour le badge */
+    @keyframes badgePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); background: var(--red); }
+      100% { transform: scale(1); }
+    }
+
+.nav-badge {
+    animation: badgePulse 0.5s ease;
+}
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>FaceAttend</span>
+    <small>Système de présence</small>
+  </div>
+
+  <div class="nav-section">Principal</div>
+  <a class="nav-item active" href="#" data-page="dashboard">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+      <rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/>
+      <rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
+      <rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
+      <rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
+    </svg>
+    Tableau de bord
+  </a>
+  <a class="nav-item" href="#" data-page="profile">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M2 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Mon profil
+  </a>
+
+  <div class="nav-section">Présence</div>
+  <a class="nav-item" href="#" data-page="history">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+      <rect x="1.5" y="2.5" width="13" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M5 1v3M11 1v3M1.5 6.5h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Historique
+    <span class="nav-badge" id="badge-count">—</span>
+  </a>
+  <a class="nav-item" href="#" data-page="work-hours">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 4.5V8l2.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Heures de travail
+  </a>
+
+  <div class="nav-section">Outils</div>
+  <a class="nav-item" href="#" data-page="documents">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+      <path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Documents
+  </a>
+  <a class="nav-item" href="#" data-page="notifications" style="position: relative;">
+    <svg class="icon" viewBox="0 0 16 16" fill="none">
+        <path d="M13 2.5L6 9.5l-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 13.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Notifications
+    <span id="notif-badge" class="nav-badge" style="display: none;">0</span>
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="avatar" id="sidebar-initials">?</div>
+      <div>
+        <div class="user-pill-name" id="sidebar-name">—</div>
+        <div class="user-pill-role">Employé</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-greeting">
+      Bonjour, <strong id="topbar-name">—</strong> 👋
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbar-date">—</span>
+      <span id="live-clock">--:--:--</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="main-content">
+    <!-- Dynamic content will be loaded here -->
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="modal-close" onclick="closeModal()">Fermer</button>
+  </div>
+</div>
+
+<script>
+  // ── DATA FROM FLASK ──
+  const USER_NAME  = "{{ user[0] if user else 'Utilisateur' }}";
+  const USER_EMAIL = "{{ user[1] if user else '' }}";
+  const ATTENDANCE = {{ attendance | tojson | safe if attendance else '[]' }};
+
+  // ── NOTIFICATION FUNCTIONS (doivent être définies avant utilisation) ──
+  async function updateNotificationBadge() {
+    try {
+      const response = await fetch('/api/notifications/unread_count');
+      if (response.ok) {
+        const data = await response.json();
+        const badge = document.getElementById('notif-badge');
+        if (badge) {
+          if (data.count > 0) {
+            badge.textContent = data.count > 99 ? '99+' : data.count;
+            badge.style.display = 'inline-block';
+          } else {
+            badge.style.display = 'none';
+          }
+          console.log(`🔔 Badge: ${data.count} notification(s) non lue(s)`);
+        }
+      }
+    } catch(e) {
+      console.error("Erreur badge:", e);
+    }
+  }
+
+  async function initNotifications() {
+    await updateNotificationBadge();
+    setInterval(updateNotificationBadge, 30000);
+  }
+
+  // ── UTILS ──
+  function initials(name) {
+    if (!name) return "?";
+    return name.split(" ").slice(0,2).map(w=>w[0].toUpperCase()).join("");
+  }
+
+  function calcDuration(cin, cout) {
+    if (!cin || !cout) return "—";
+    const [ch,cm] = cin.split(":").map(Number);
+    const [oh,om] = cout.split(":").map(Number);
+    const diff = (oh*60+om) - (ch*60+cm);
+    if (diff <= 0) return "—";
+    return `${Math.floor(diff/60)}h${String(diff%60).padStart(2,"0")}`;
+  }
+
+  function formatDate(d) {
+    const dt = new Date(d);
+    return dt.toLocaleDateString("fr-FR", {
+      weekday:"short", day:"2-digit", month:"short", year:"numeric"
+    });
+  }
+
+  function statusLabel(s) {
+    return {present:"Présent", late:"Retard", absent:"Absent"}[s] || s;
+  }
+
+  // ── CLOCK ──
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("live-clock").textContent =
+      now.toLocaleTimeString("fr-FR");
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── DATE ──
+  document.getElementById("topbar-date").textContent =
+    new Date().toLocaleDateString("fr-FR", {
+      weekday:"long", day:"numeric", month:"long", year:"numeric"
+    });
+
+  // ── USER ──
+  const ini = initials(USER_NAME);
+  document.getElementById("sidebar-initials").textContent = ini;
+  document.getElementById("sidebar-name").textContent = USER_NAME;
+  document.getElementById("topbar-name").textContent = USER_NAME.split(" ")[0];
+
+  // ── STATS CORRIGÉES ──
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const monthly = ATTENDANCE.filter(r => r[0].startsWith(thisMonth));
+
+  // CORRECTION : Un employé en retard est quand même présent !
+  const presentCount = monthly.filter(r => r[3] === "present" || r[3] === "late").length;
+  const lateCount    = monthly.filter(r => r[3] === "late").length;
+  const absentCount  = monthly.filter(r => r[3] === "absent").length;
+
+  const total = monthly.length;
+  const onTimeCount = monthly.filter(r => r[3] === "present").length;
+  const totalPresent = presentCount;
+  const punctualityRate = totalPresent > 0 ? Math.round((onTimeCount / totalPresent) * 100) : 0;
+
+  // Badge pour l'historique
+  document.getElementById("badge-count").textContent = ATTENDANCE.length;
+
+  console.log(`📊 Stats: Présents=${presentCount} (dont ${lateCount} retards), Absents=${absentCount}, Ponctualité=${punctualityRate}%`);
+
+  // ── TABLE FILTER ──
+  let currentFilter = "all";
+
+  function filterTable(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTable();
+  }
+
+  function renderTable() {
+    const filtered = currentFilter === "all"
+      ? ATTENDANCE
+      : ATTENDANCE.filter(r => r[3] === currentFilter);
+
+    const tbody = document.getElementById("attendance-body");
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Aucune donnée</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+      const dur = calcDuration(r[1], r[2]);
+      return `<tr>
+        <td>${formatDate(r[0])}</td>
+        <td>${r[1] ? r[1].slice(0,5) : "—"}</td>
+        <td>${r[2] ? r[2].slice(0,5) : "—"}</td>
+        <td>${dur}</td>
+        <td>${statusLabel(r[3])}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  // ── PAGE NAVIGATION ──
+  function loadDashboard() {
+    const todayStr = new Date().toISOString().slice(0,10);
+    const todayRow = ATTENDANCE.find(r => r[0] === todayStr);
+
+    const todayCheckin = todayRow ? (todayRow[1]?.slice(0,5) || "—") : "Pas encore";
+    const todayCheckout = todayRow ? (todayRow[2]?.slice(0,5) || "En cours") : "—";
+    const todayDuration = todayRow ? calcDuration(todayRow[1], todayRow[2]) : "—";
+    const todayStatus = todayRow ? statusLabel(todayRow[3]) : "—";
+
+    const html = `
+      <div class="section-title">Aujourd'hui</div>
+      <div class="today-card" id="today-card">
+        <div class="today-status-dot"></div>
+        <div>
+          <div class="today-label">Check-in</div>
+          <div class="today-time" id="today-checkin">${todayCheckin}</div>
+        </div>
+        <div class="today-sep"></div>
+        <div>
+          <div class="today-label">Check-out</div>
+          <div class="today-time" id="today-checkout">${todayCheckout}</div>
+        </div>
+        <div class="today-sep"></div>
+        <div>
+          <div class="today-label">Durée</div>
+          <div class="today-time" id="today-duration">${todayDuration}</div>
+        </div>
+        <span class="today-badge" id="today-status-badge">${todayStatus}</span>
+      </div>
+
+      <div class="section-title">Ce mois-ci</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jours présent</div>
+          <div class="stat-value" id="stat-present" style="color:var(--green)">${presentCount}</div>
+          <div class="stat-sub" id="stat-present-sub">sur ${total} jours</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="bar-present" style="background:var(--green); width:${total > 0 ? (presentCount/total)*100 : 0}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Taux de ponctualité</div>
+          <div class="stat-value" id="stat-rate" style="color:var(--amber)">${punctualityRate}%</div>
+          <div class="stat-sub">des arrivées à l'heure</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="bar-rate" style="background:var(--amber); width:${punctualityRate}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Retards</div>
+          <div class="stat-value" id="stat-late" style="color:var(--amber2)">${lateCount}</div>
+          <div class="stat-sub">ce mois-ci</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="bar-late" style="background:var(--amber2); width:${total > 0 ? (lateCount/total)*100 : 0}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Absences</div>
+          <div class="stat-value" id="stat-absent" style="color:var(--red)">${absentCount}</div>
+          <div class="stat-sub">ce mois-ci</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="bar-absent" style="background:var(--red); width:${total > 0 ? (absentCount/total)*100 : 0}%"></div></div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">Historique de présence</span>
+          <div class="table-filter">
+            <button class="filter-btn active" onclick="filterTable('all', this)">Tous</button>
+            <button class="filter-btn" onclick="filterTable('present', this)">Présent</button>
+            <button class="filter-btn" onclick="filterTable('late', this)">Retard</button>
+            <button class="filter-btn" onclick="filterTable('absent', this)">Absent</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr>
+          </thead>
+          <tbody id="attendance-body"></tbody>
+        </table>
+        <div class="table-footer">
+          <span id="table-info">${ATTENDANCE.length} entrées</span>
+        </div>
+      </div>
+
+      <div class="section-title">Actions rapides</div>
+      <div class="actions-grid" id="actions-grid"></div>
+    `;
+    document.getElementById("main-content").innerHTML = html;
+    renderTable();
+    
+    // Setup action cards
+    const actionsGrid = document.getElementById("actions-grid");
+    if (actionsGrid) {
+      actionsGrid.innerHTML = `
+        <div class="action-card" onclick="loadProfileModal()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="var(--amber)" stroke-width="1.5"/><path d="M2.5 15c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Voir le profil</div>
+          <div class="action-desc">Informations personnelles &amp; photo</div>
+        </div>
+        <div class="action-card" onclick="showNotification('Rapport mensuel téléchargé', 'info')">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="13" rx="2" stroke="var(--amber)" stroke-width="1.5"/><path d="M6 1v3M12 1v3M2 8h14" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Rapport mensuel</div>
+          <div class="action-desc">Télécharger en PDF / Excel</div>
+        </div>
+        <div class="action-card" onclick="showNotification('Documents RH disponibles', 'info')">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v9M5.5 7.5L9 11l3.5-3.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Documents RH</div>
+          <div class="action-desc">Contrats, fiches de paie</div>
+        </div>
+        <div class="action-card" onclick="loadNotifications()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a5 5 0 100 10A5 5 0 009 2z" stroke="var(--amber)" stroke-width="1.5"/><path d="M4.5 13.5C3 14.5 2 16 2 16h14s-1-1.5-2.5-2.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Notifications</div>
+          <div class="action-desc">Alertes &amp; messages RH</div>
+        </div>
+        <div class="action-card" onclick="loadWorkHoursModal()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="var(--amber)" stroke-width="1.5"/><path d="M9 5.5V9l2.5 2" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Heures de travail</div>
+          <div class="action-desc">Cumul hebdo &amp; mensuel</div>
+        </div>
+        <div class="action-card" onclick="window.location='/login'">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3H3a1 1 0 00-1 1v10a1 1 0 001 1h4" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 5l4 4-4 4M16 9H7" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="action-name" style="color:var(--red)">Déconnexion</div>
+          <div class="action-desc">Quitter la session</div>
+        </div>
+      `;
+    }
+  }
+
+  async function loadProfileModal() {
+    try {
+      const response = await fetch('/api/profile');
+      const profile = await response.json();
+      showModal("Mon Profil", `
+        <div class="profile-detail">
+          <div class="profile-label">Nom complet</div>
+          <div class="profile-value">${profile.name}</div>
+        </div>
+        <div class="profile-detail">
+          <div class="profile-label">Email</div>
+          <div class="profile-value">${profile.email}</div>
+        </div>
+        <div class="profile-detail">
+          <div class="profile-label">Rôle</div>
+          <div class="profile-value">${profile.role}</div>
+        </div>
+      `);
+    } catch(e) {
+      showModal("Mon Profil", `<div class="profile-value">${USER_NAME}<br>${USER_EMAIL}<br>Employé</div>`);
+    }
+  }
+
+  async function loadWorkHoursModal() {
+    try {
+      const response = await fetch('/api/work_hours');
+      const data = await response.json();
+
+      let planningHTML = "";
+
+      if (data.planning && data.planning.length > 0) {
+        planningHTML = data.planning.map(p => `
+          <div class="profile-detail">
+            <div class="profile-label">${p[0]}</div>
+            <div class="profile-value">${p[1]} → ${p[2]}</div>
+          </div>
+        `).join("");
+      } else {
+        planningHTML = `<div class="profile-value">Aucun planning disponible</div>`;
+      }
+
+      showModal("Heures de travail", `
+        <div class="profile-detail">
+          <div class="profile-label">Total heures travaillées</div>
+          <div class="profile-value">
+            ${data.total_hours}h ${data.total_minutes}min
+          </div>
+        </div>
+        <div class="profile-label" style="margin-top:15px;">Planning</div>
+        ${planningHTML}
+      `);
+    } catch (e) {
+      showModal("Heures de travail", "Erreur lors du chargement des données");
+    }
+  }
+
+  function loadHistory() {
+    const html = `
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">Historique complet des présences</span>
+          <div class="table-filter">
+            <button class="filter-btn active" onclick="filterTable('all', this)">Tous</button>
+            <button class="filter-btn" onclick="filterTable('present', this)">Présent</button>
+            <button class="filter-btn" onclick="filterTable('late', this)">Retard</button>
+            <button class="filter-btn" onclick="filterTable('absent', this)">Absent</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr></thead>
+          <tbody id="attendance-body"></tbody>
+        </table>
+        <div class="table-footer"><span>${ATTENDANCE.length} entrées au total</span></div>
+      </div>
+    `;
+    document.getElementById("main-content").innerHTML = html;
+    renderTable();
+  }
+
+  function loadProfile() {
+    loadProfileModal();
+  }
+
+  function loadWorkHours() {
+    loadWorkHoursModal();
+  }
+
+  function loadDocuments() {
+    showModal("Documents", "Aucun document disponible pour le moment. Veuillez contacter les RH.");
+  }
+
+  async function loadNotifications() {
+    try {
+      const response = await fetch('/api/notifications');
+      const notifs = await response.json();
+      
+      if (notifs.length === 0) {
+        showModal("Notifications", "📭 Aucune notification pour le moment");
+        return;
+      }
+      
+      await fetch('/api/notifications/mark_all_read', { method: 'POST' });
+      updateNotificationBadge();
+      
+      let html = '<div style="max-height: 400px; overflow-y: auto;">';
+      
+      notifs.forEach(notif => {
+        const typeColors = {
+          'success': 'var(--green-dim)',
+          'warning': 'var(--amber-dim)',
+          'danger': 'var(--red-dim)',
+          'info': 'var(--blue-dim)'
+        };
+        const icons = {
+          'success': '✅',
+          'warning': '⚠️',
+          'danger': '❌',
+          'info': 'ℹ️'
+        };
+        const bgColor = typeColors[notif.type] || 'var(--bg3)';
+        const icon = icons[notif.type] || '📌';
+        const date = new Date(notif.created_at).toLocaleString('fr-FR');
+        
+        html += `
+          <div style="background: ${bgColor}; padding: 14px; margin-bottom: 12px; border-radius: 10px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <strong style="color: var(--text)">${icon} ${notif.type.toUpperCase()}</strong>
+              <small style="color: var(--text3)">${date}</small>
+            </div>
+            <div style="color: var(--text2); font-size: 13px; line-height: 1.5;">
+              ${notif.message}
+            </div>
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+      showModal("Notifications", html);
+    } catch(e) {
+      console.error("Erreur notifications:", e);
+      showModal("Notifications", "❌ Erreur de chargement des notifications");
+    }
+  }
+
+  function showModal(title, content) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").innerHTML = content;
+    document.getElementById("modal").classList.add("active");
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("active");
+  }
+
+  function showNotification(msg, type) {
+    alert(msg);
+  }
+
+  // Handle navigation
+  function setActiveNav(clickedItem) {
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+    });
+    clickedItem.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      setActiveNav(item);
+      const page = item.getAttribute('data-page');
+      
+      switch(page) {
+        case 'dashboard':
+          loadDashboard();
+          break;
+        case 'profile':
+          loadProfile();
+          break;
+        case 'history':
+          loadHistory();
+          break;
+        case 'work-hours':
+          loadWorkHours();
+          break;
+        case 'documents':
+          loadDocuments();
+          break;
+        case 'notifications':
+          loadNotifications();
+          break;
+        default:
+          loadDashboard();
+      }
+    });
+  });
+
+  async function loadPlanning() {
+    const res = await fetch('/api/planning');
+    const data = await res.json();
+    showModal("Planning de travail", data.map(p => `
+      <div class="profile-detail">
+        <div class="profile-label">${p[0]}</div>
+        <div class="profile-value">${p[1]} → ${p[2]}</div>
+      </div>
+    `).join(""));
+  }
+
+  // Initialisation des notifications
+  initNotifications();
+
+  // Load initial dashboard
+  loadDashboard();
+</script>
+</body>
+</html>

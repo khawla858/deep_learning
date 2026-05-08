@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Verification</title>
+    <style>
+        body { text-align: center; font-family: Arial; }
+        video { border: 2px solid black; border-radius: 10px; }
+        button { padding: 10px 20px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>📸 Face Verification Step</h2>
+
+<video id="video" width="400" autoplay></video>
+<br>
+
+<button onclick="capture()">Verify Face</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+
+const video = document.getElementById("video");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+function capture() {
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    ctx.drawImage(video, 0, 0);
+
+    const imageData = canvas.toDataURL("image/jpeg");
+
+    fetch("/login_face", {
+        method: "POST",
+        body: JSON.stringify({ image: imageData }),
+        headers: {
+            "Content-Type": "application/json"
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.redirect){
+            window.location.href = data.redirect;
+        }
+        else{
+            alert(data.result);
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
