@@ -211,7 +211,9 @@ def mark_attendance(user_id):
             if conn:
                 conn.close()
 #--------------------------------------------------------#
-
+@app.route('/')
+def home():
+    return render_template('home.html')
 # ---------------- REGISTER PAGE ----------------
 @app.route('/register')
 def register_page():
@@ -220,46 +222,95 @@ def register_page():
 # ---------------- SAVE USER ----------------
 @app.route('/save_user', methods=['POST'])
 def save_user():
-    name = request.form['name']
-    email = request.form['email']
+    name     = request.form['name']
+    email    = request.form['email']
     password = request.form['password']
-    
+
     password_hash = hash_password(password)
-    role = "employee"
-    
+
     with db_lock:
         conn = sqlite3.connect('database.db', timeout=20)
         c = conn.cursor()
         try:
-            c.execute("""
-                INSERT INTO users (name, email, password_hash, role)
-                VALUES (?, ?, ?, ?)
-            """, (name, email, password_hash, role))
-            conn.commit()
+            # Vérifier si l'email existe déjà
+            c.execute("SELECT id FROM users WHERE email=?", (email,))
+            existing = c.fetchone()
+
+            if existing:
+                # User existe → juste capturer les photos, pas de INSERT
+                user_id = existing[0]
+                print(f"✅ User existant trouvé (id={user_id}), capture photos seulement")
+            else:
+                # Nouveau user → INSERT
+                c.execute("""
+                    INSERT INTO users (name, email, password_hash, role)
+                    VALUES (?, ?, ?, ?)
+                """, (name, email, password_hash, 'employee'))
+                conn.commit()
+                user_id = c.lastrowid
+                print(f"✅ Nouveau user créé (id={user_id})")
+
         except Exception as e:
             print(f"❌ Erreur save_user: {e}")
             return "Erreur lors de l'enregistrement"
         finally:
             conn.close()
-    
-    os.makedirs(f"dataset/{email}", exist_ok=True)
-    
+
+    # Créer le dossier dataset
+    folder = f"dataset/{email}"
+    os.makedirs(folder, exist_ok=True)
+
+    # Capturer 10 photos
     cap = cv2.VideoCapture(0)
     count = 0
-    
+
     while count < 10:
         ret, frame = cap.read()
-        cv2.imwrite(f"dataset/{email}/{count}.jpg", frame)
-        count += 1
-    
-    cap.release()
-    
-    return "Registered successfully"
+        if ret:
+            cv2.imwrite(f"{folder}/{count}.jpg", frame)
+            count += 1
 
+    cap.release()
+
+    return redirect('/login')
+#--------------------------------------------- routes d'admin 
+@app.route('/admin/api/users')
+def admin_api_users():
+    if session.get("role") != "admin":
+        return jsonify([]), 403
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        c.execute("SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC")
+        rows = c.fetchall()
+        conn.close()
+    return jsonify([
+        {"id": r[0], "name": r[1], "email": r[2], "role": r[3], "created_at": r[4]}
+        for r in rows
+    ])
+
+@app.route('/admin/api/attendance_all')
+def admin_api_attendance_all():
+    if session.get("role") != "admin":
+        return jsonify([]), 403
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        c.execute("""
+            SELECT user_id, date, check_in, check_out, status
+            FROM attendance
+            ORDER BY date DESC
+        """)
+        rows = c.fetchall()
+        conn.close()
+    return jsonify([
+        {"user_id": r[0], "date": str(r[1]), "check_in": r[2], "check_out": r[3], "status": r[4]}
+        for r in rows
+    ])
 # ---------------- LOGIN PAGE ----------------
 @app.route('/login')
 def login_page():
-    return render_template("login.html")
+    return render_template("login.html")G
 
 # ---------------- LOGIN AUTH ----------------
 @app.route('/login_auth', methods=['POST'])
@@ -415,7 +466,112 @@ def hr():
 
 @app.route('/admin')
 def admin():
-    return "Admin Panel 🛡️"
+    if "user_id" not in session or session.get("role") != "admin":
+        return redirect("/login")
+    
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        try:
+            c.execute("SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC")
+            users = c.fetchall()
+        finally:
+            conn.close()
+    
+    return render_template("admin_dashboard.html", users=users)
+
+@app.route('/admin/add_user', methods=['POST'])
+def admin_add_user():
+    if session.get("role") != "admin":
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    data = request.get_json()
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip()
+    password = data.get("password", "")
+    role = data.get("role", "employee")
+    
+    if not name or not email or not password:
+        return jsonify({"error": "Champs manquants"}), 400
+    
+    if role not in ("employee", "hr", "admin"):
+        return jsonify({"error": "Rôle invalide"}), 400
+    
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        try:
+            c.execute("INSERT INTO users (name, email, password_hash, role) VALUES (?,?,?,?)",
+                      (name, email, hash_password(password), role))
+            conn.commit()
+            user_id = c.lastrowid
+        except sqlite3.IntegrityError:
+            return jsonify({"error": "Email déjà utilisé"}), 409
+        finally:
+            conn.close()
+    
+    os.makedirs(f"dataset/{email}", exist_ok=True)
+    return jsonify({"success": True, "id": user_id})
+
+@app.route('/admin/update_user/<int:uid>', methods=['POST'])
+def admin_update_user(uid):
+    if session.get("role") != "admin":
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    data = request.get_json()
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip()
+    role = data.get("role", "employee")
+    password = data.get("password", "")
+    
+    if role not in ("employee", "hr", "admin"):
+        return jsonify({"error": "Rôle invalide"}), 400
+    
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        try:
+            if password:
+                c.execute("UPDATE users SET name=?, email=?, role=?, password_hash=? WHERE id=?",
+                          (name, email, role, hash_password(password), uid))
+            else:
+                c.execute("UPDATE users SET name=?, email=?, role=? WHERE id=?",
+                          (name, email, role, uid))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            return jsonify({"error": "Email déjà utilisé"}), 409
+        finally:
+            conn.close()
+    
+    return jsonify({"success": True})
+
+@app.route('/admin/delete_user/<int:uid>', methods=['POST'])
+def admin_delete_user(uid):
+    if session.get("role") != "admin":
+        return jsonify({"error": "Unauthorized"}), 403
+    
+    if uid == session["user_id"]:
+        return jsonify({"error": "Vous ne pouvez pas vous supprimer vous-même"}), 400
+    
+    with db_lock:
+        conn = sqlite3.connect('database.db', timeout=20)
+        c = conn.cursor()
+        try:
+            c.execute("SELECT email FROM users WHERE id=?", (uid,))
+            row = c.fetchone()
+            if row:
+                import shutil
+                folder = f"dataset/{row[0]}"
+                if os.path.exists(folder):
+                    shutil.rmtree(folder)
+            c.execute("DELETE FROM attendance WHERE user_id=?", (uid,))
+            c.execute("DELETE FROM notifications WHERE user_id=?", (uid,))
+            c.execute("DELETE FROM users WHERE id=?", (uid,))
+            conn.commit()
+        finally:
+            conn.close()
+    
+    return jsonify({"success": True})
 
 # --------------------------------------------------------------------#
 @app.route('/api/profile')
