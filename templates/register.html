@@ -1,19 +1,411 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-    <title>Register</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription — FaceAccess</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #0d1117;
+      --bg2:       #161b22;
+      --bg3:       #21262d;
+      --border:    rgba(255,255,255,0.08);
+      --border2:   rgba(255,255,255,0.15);
+      --text:      #e6edf3;
+      --text2:     #8b949e;
+      --text3:     #6e7681;
+      --amber:     #f0a500;
+      --amber2:    #fbbf24;
+      --amber-dim: rgba(240,165,0,0.10);
+      --green:     #3fb950;
+      --green-dim: rgba(63,185,80,0.10);
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 500px; height: 500px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(240,165,0,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      animation: up .45s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(240,165,0,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    .logo-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--amber);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 1px;
+    }
+
+    /* timeline compact */
+    .timeline {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      margin-bottom: 28px;
+      padding: 14px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .tl-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .tl-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 60%;
+      width: 80%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .tl-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--amber-dim);
+      border: 1.5px solid rgba(240,165,0,.35);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 5px;
+      font-family: 'DM Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tl-label {
+      font-size: 10px;
+      color: var(--text3);
+      line-height: 1.3;
+    }
+
+    /* form */
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text3);
+      margin-bottom: 6px;
+      letter-spacing: .04em;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      pointer-events: none;
+      opacity: .4;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px 11px 38px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field input::placeholder { color: var(--text3); }
+
+    .field input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(240,165,0,.12);
+    }
+
+    /* camera notice */
+    .camera-notice {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-left: 2px solid rgba(240,165,0,.4);
+      border-radius: 9px;
+      padding: 11px 14px;
+      margin: 14px 0;
+    }
+
+    .camera-notice .cn-icon { font-size: 15px; flex-shrink: 0; opacity: .75; }
+
+    .camera-notice .cn-text {
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.55;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--amber);
+      color: #000;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background .15s, transform .12s, box-shadow .2s;
+      box-shadow: 0 2px 12px rgba(240,165,0,.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--amber2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(240,165,0,.30);
+    }
+
+    .submit-btn:disabled {
+      background: var(--bg3);
+      color: var(--text3);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(0,0,0,.3);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: var(--text3);
+      font-size: 12px;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .bottom-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    .bottom-link a {
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .bottom-link a:hover { text-decoration: underline; }
+
+    .sec-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sec-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
 
-<h2>Register User</h2>
+<div class="card">
 
-<form action="/save_user" method="POST">
-    <input type="text" name="name" placeholder="Name" required>
-    <input type="email" name="email" placeholder="Email" required>
-    <input type="password" name="password" placeholder="Password" required>
+  <div class="logo">
+    <div class="logo-icon">👁️</div>
+    <div>
+      <div class="logo-name">FaceAccess</div>
+      <div class="logo-sub">Créer un accès</div>
+    </div>
+  </div>
 
-    <button type="submit">Register</button>
-</form>
+  <!-- Process overview -->
+  <div class="timeline">
+    <div class="tl-step">
+      <div class="tl-num">1</div>
+      <div class="tl-label">Infos</div>
+    </div>
+    <div class="tl-step">
+      <div class="tl-num">2</div>
+      <div class="tl-label">Capture<br>faciale</div>
+    </div>
+    <div class="tl-step">
+      <div class="tl-num">3</div>
+      <div class="tl-label">Accès<br>activé</div>
+    </div>
+  </div>
+
+  <form action="/save_user" method="POST" id="reg-form">
+
+    <div class="field">
+      <label>Nom complet</label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input type="text" name="name" placeholder="Sara El Idrissi" required autocomplete="name">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Email professionnel</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉️</span>
+        <input type="email" name="email" placeholder="sara@entreprise.ma" required autocomplete="email">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Mot de passe</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔑</span>
+        <input type="password" name="password" placeholder="Minimum 8 caractères" required minlength="8">
+      </div>
+    </div>
+
+    <div class="camera-notice">
+      <span class="cn-icon">📷</span>
+      <div class="cn-text">
+        La webcam s'activera après validation — 10 photos seront prises automatiquement.
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="reg-btn">
+      <div class="spinner" id="reg-spinner"></div>
+      <span id="reg-label">Créer mon compte &amp; activer la caméra →</span>
+    </button>
+
+  </form>
+
+  <div class="divider">déjà inscrit ?</div>
+
+  <div class="bottom-link">
+    <a href="/login">← Retour à la connexion</a>
+  </div>
+
+  <div class="sec-line">
+    <div class="sec-dot"></div>
+    Données biométriques protégées
+  </div>
+
+</div>
+
+<script>
+document.getElementById('reg-form').addEventListener('submit', function() {
+  const btn = document.getElementById('reg-btn');
+  const sp  = document.getElementById('reg-spinner');
+  const lbl = document.getElementById('reg-label');
+  btn.disabled = true;
+  sp.style.display = 'block';
+  lbl.textContent = 'Capture en cours...';
+});
+</script>
 
 </body>
 </html>
