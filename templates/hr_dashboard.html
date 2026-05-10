@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #111110;
+            display: flex;
+            color: #e8e6e0;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1a1a18;
+            color: white;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            border-right: 0.5px solid #2e2e2b;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            border-bottom: 0.5px solid #2e2e2b;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #f0b429;
+            text-align: center;
+        }
+
+        .sidebar nav {
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888880;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #2a2200;
+            color: #f0b429;
+        }
+
+        .sidebar a i { font-size: 17px; opacity: 0.75; }
+
+        /* MAIN */
+        .content {
+            margin-left: 220px;
+            padding: 32px;
+            flex: 1;
+        }
+
+        .page-header { margin-bottom: 28px; }
+
+        .page-header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #e8e6e0;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: #666660;
+            margin-top: 4px;
+        }
+
+        /* CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #1a1a18;
+            padding: 20px;
+            border-radius: 12px;
+            border: 0.5px solid #2e2e2b;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #555550;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-label i { font-size: 15px; }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: 600;
+            color: #e8e6e0;
+            line-height: 1;
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: #444440;
+            margin-top: 6px;
+        }
+
+        .card.green .card-value { color: #2ca870; }
+        .card.red   .card-value { color: #e24b4a; }
+        .card.amber .card-value { color: #f0b429; }
+
+        /* BOTTOM ROW */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
+
+        /* CHART */
+        .chart-box {
+            background: #1a1a18;
+            padding: 24px;
+            border-radius: 12px;
+            border: 0.5px solid #2e2e2b;
+        }
+
+        .chart-box h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #aaa8a0;
+            margin-bottom: 16px;
+        }
+
+        /* TABLE */
+        .table-box {
+            background: #1a1a18;
+            border-radius: 12px;
+            border: 0.5px solid #2e2e2b;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 16px 20px;
+            border-bottom: 0.5px solid #2e2e2b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #aaa8a0;
+        }
+
+        .badge {
+            font-size: 11px;
+            background: #242422;
+            color: #666660;
+            padding: 3px 8px;
+            border-radius: 20px;
+            border: 0.5px solid #2e2e2b;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th {
+            padding: 10px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #444440;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: left;
+            border-bottom: 0.5px solid #2e2e2b;
+            background: #141412;
+        }
+
+        td {
+            padding: 12px 20px;
+            font-size: 13px;
+            color: #aaa8a0;
+            border-bottom: 0.5px solid #1e1e1c;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #1e1e1c; }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #2a2200;
+            color: #f0b429;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <h2>HR PANEL</h2>
+    </div>
+    <nav>
+        <a href="/hr" class="active"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+        <a href="/hr/employees"><i class="ti ti-users"></i> Employees</a>
+        <a href="/hr/attendance"><i class="ti ti-calendar-check"></i> Attendance</a>
+        <a href="/hr/planning"><i class="ti ti-clipboard-list"></i> Planning</a>
+    </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+    <div class="page-header">
+        <h1>HR Dashboard</h1>
+        <p>Overview of today's workforce activity</p>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="cards">
+        <div class="card">
+            <div class="card-label"><i class="ti ti-users"></i> Total Employees</div>
+            <div class="card-value">{{ total_employees }}</div>
+            <div class="card-sub">all departments</div>
+        </div>
+        <div class="card green">
+            <div class="card-label"><i class="ti ti-user-check"></i> Present Today</div>
+            <div class="card-value">{{ present_today }}</div>
+            <div class="card-sub">on site</div>
+        </div>
+        <div class="card red">
+            <div class="card-label"><i class="ti ti-user-off"></i> Absent Today</div>
+            <div class="card-value">{{ absent_today }}</div>
+            <div class="card-sub">not in</div>
+        </div>
+        <div class="card amber">
+            <div class="card-label"><i class="ti ti-clock"></i> Late Today</div>
+            <div class="card-value">{{ late_today }}</div>
+            <div class="card-sub">delayed arrival</div>
+        </div>
+    </div>
+
+    <!-- BOTTOM ROW: CHART + TABLE -->
+    <div class="bottom-row">
+
+        <div class="chart-box">
+            <h3>Today's attendance</h3>
+            <canvas id="attendanceChart"></canvas>
+        </div>
+
+        <div class="table-box">
+            <div class="table-header">
+                <h3>Employees list</h3>
+                <span class="badge">{{ total_employees }} total</span>
+            </div>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+                {% for emp in employees %}
+                <tr>
+                    <td style="color:#444440; font-size:12px;">{{ emp[0] }}</td>
+                    <td>
+                        <span class="avatar">{{ emp[1][0] }}</span>{{ emp[1] }}
+                    </td>
+                    <td style="color:#555550;">{{ emp[2] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JS CHART -->
+<script>
+const present = parseInt("{{ present_today }}") || 0;
+const absent  = parseInt("{{ absent_today }}")  || 0;
+const late    = parseInt("{{ late_today }}")    || 0;
+
+const ctx = document.getElementById('attendanceChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Present', 'Absent', 'Late'],
+        datasets: [{
+            label: 'Today Attendance',
+            data: [present, absent, late],
+            backgroundColor: ['#2ca870', '#e24b4a', '#f0b429'],
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: {
+                grid: { display: false },
+                ticks: { font: { size: 12 }, color: '#555550' }
+            },
+            y: {
+                grid: { color: '#1e1e1c' },
+                ticks: { font: { size: 11 }, color: '#555550' },
+                border: { display: false }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

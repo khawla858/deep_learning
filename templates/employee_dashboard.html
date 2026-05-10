@@ -7,531 +7,214 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #0d1117;
-      --bg2: #161b22;
-      --bg3: #21262d;
-      --border: rgba(255,255,255,0.08);
-      --border2: rgba(255,255,255,0.15);
-      --text: #e6edf3;
-      --text2: #8b949e;
-      --text3: #6e7681;
-      --amber: #f0a500;
-      --amber2: #fbbf24;
-      --amber-dim: rgba(240,165,0,0.12);
-      --green: #3fb950;
-      --green-dim: rgba(63,185,80,0.12);
-      --red: #f85149;
-      --red-dim: rgba(248,81,73,0.1);
-      --blue: #58a6ff;
-      --blue-dim: rgba(88,166,255,0.1);
+      --bg:#0d1117; --bg2:#161b22; --bg3:#21262d;
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.15);
+      --text:#e6edf3; --text2:#8b949e; --text3:#6e7681;
+      --amber:#f0a500; --amber2:#fbbf24; --amber-dim:rgba(240,165,0,0.12);
+      --green:#3fb950; --green-dim:rgba(63,185,80,0.12);
+      --red:#f85149; --red-dim:rgba(248,81,73,0.1);
+      --blue:#58a6ff; --blue-dim:rgba(88,166,255,0.1);
+      --purple:#a371f7; --purple-dim:rgba(163,113,247,0.1);
     }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
 
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-    }
+    /* SIDEBAR */
+    .sidebar { width:240px; min-height:100vh; background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; }
+    .sidebar-logo { padding:28px 24px 20px; border-bottom:1px solid var(--border); }
+    .sidebar-logo span { font-family:'DM Mono',monospace; font-size:13px; font-weight:500; color:var(--amber); letter-spacing:.08em; text-transform:uppercase; }
+    .sidebar-logo small { display:block; font-size:11px; color:var(--text3); margin-top:3px; }
+    .nav-section { padding:16px 12px 8px; font-size:10px; font-weight:600; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 16px; margin:1px 8px; border-radius:8px; font-size:14px; color:var(--text2); cursor:pointer; transition:all .15s; text-decoration:none; }
+    .nav-item:hover { background:var(--bg3); color:var(--text); }
+    .nav-item.active { background:var(--amber-dim); color:var(--amber); font-weight:500; }
+    .nav-item .icon { width:16px; height:16px; opacity:.7; flex-shrink:0; }
+    .nav-item.active .icon { opacity:1; }
+    .nav-badge { margin-left:auto; background:var(--amber); color:#000; font-size:10px; font-weight:600; padding:1px 6px; border-radius:10px; font-family:'DM Mono',monospace; }
+    .sidebar-footer { margin-top:auto; padding:16px; border-top:1px solid var(--border); }
+    .user-pill { display:flex; align-items:center; gap:10px; padding:10px; border-radius:10px; background:var(--bg3); }
+    .avatar { width:34px; height:34px; border-radius:50%; background:var(--amber-dim); border:1.5px solid var(--amber); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--amber); flex-shrink:0; font-family:'DM Mono',monospace; }
+    .user-pill-name { font-size:13px; font-weight:500; color:var(--text); line-height:1.2; }
+    .user-pill-role { font-size:11px; color:var(--text3); }
 
-    /* ── SIDEBAR ── */
-    .sidebar {
-      width: 240px;
-      min-height: 100vh;
-      background: var(--bg2);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
+    /* MAIN */
+    .main { flex:1; overflow-x:hidden; display:flex; flex-direction:column; }
+    .topbar { padding:20px 32px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--bg); position:sticky; top:0; z-index:10; }
+    .topbar-greeting { font-size:14px; color:var(--text2); }
+    .topbar-greeting strong { color:var(--text); font-weight:500; }
+    .topbar-right { display:flex; align-items:center; gap:16px; }
+    #live-clock { font-family:'DM Mono',monospace; font-size:13px; color:var(--amber); background:var(--amber-dim); padding:5px 12px; border-radius:20px; border:1px solid rgba(240,165,0,.2); }
+    .topbar-date { font-size:13px; color:var(--text3); }
+    .content { padding:28px 32px; flex:1; }
+    .section-title { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); margin-bottom:14px; }
 
-    .sidebar-logo {
-      padding: 28px 24px 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sidebar-logo span {
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--amber);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .sidebar-logo small {
-      display: block;
-      font-size: 11px;
-      color: var(--text3);
-      margin-top: 3px;
-      letter-spacing: 0.04em;
-    }
+    /* TODAY */
+    .today-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:22px 26px; margin-bottom:24px; display:flex; align-items:center; gap:20px; position:relative; overflow:hidden; }
+    .today-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--green); border-radius:4px 0 0 4px; }
+    .today-status-dot { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 0 4px var(--green-dim); flex-shrink:0; }
+    .today-label { font-size:12px; color:var(--text3); margin-bottom:4px; }
+    .today-time { font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:var(--text); }
+    .today-sep { width:1px; height:40px; background:var(--border); margin:0 4px; }
+    .today-badge { margin-left:auto; background:var(--green-dim); color:var(--green); font-size:12px; font-weight:500; padding:6px 14px; border-radius:20px; border:1px solid rgba(63,185,80,.2); }
 
-    .nav-section {
-      padding: 16px 12px 8px;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text3);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
+    /* STATS */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+    .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:18px 20px; transition:border-color .2s; }
+    .stat-card:hover { border-color:var(--border2); }
+    .stat-label { font-size:12px; color:var(--text3); margin-bottom:10px; }
+    .stat-value { font-family:'DM Mono',monospace; font-size:28px; font-weight:500; color:var(--text); line-height:1; }
+    .stat-sub { font-size:11px; color:var(--text3); margin-top:6px; }
+    .stat-bar { height:3px; background:var(--bg3); border-radius:2px; margin-top:10px; overflow:hidden; }
+    .stat-bar-fill { height:100%; border-radius:2px; transition:width 1s ease; }
 
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      margin: 1px 8px;
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--text2);
-      cursor: pointer;
-      transition: all 0.15s;
-      text-decoration: none;
-    }
-    .nav-item:hover { background: var(--bg3); color: var(--text); }
-    .nav-item.active { background: var(--amber-dim); color: var(--amber); font-weight: 500; }
-    .nav-item .icon { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
-    .nav-item.active .icon { opacity: 1; }
+    /* TABLE */
+    .table-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:24px; }
+    .table-header { padding:16px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .table-title { font-size:14px; font-weight:500; color:var(--text); }
+    .table-filter { display:flex; gap:8px; flex-wrap:wrap; }
+    .filter-btn { font-size:12px; padding:5px 12px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--text2); cursor:pointer; transition:all .15s; font-family:'DM Sans',sans-serif; }
+    .filter-btn:hover,.filter-btn.active { background:var(--amber-dim); color:var(--amber); border-color:rgba(240,165,0,.3); }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { background:var(--bg3); }
+    th { text-align:left; padding:11px 22px; font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text3); }
+    td { padding:13px 22px; font-size:13px; color:var(--text); border-top:1px solid var(--border); }
+    tbody tr { transition:background .1s; }
+    tbody tr:hover { background:var(--bg3); }
+    .empty-row td { text-align:center; color:var(--text3); padding:32px; font-size:13px; }
+    .table-footer { padding:12px 22px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--text3); }
 
-    .nav-badge {
-      margin-left: auto;
-      background: var(--amber);
-      color: #000;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 10px;
-      font-family: 'DM Mono', monospace;
-    }
+    /* BADGES */
+    .badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:500; padding:3px 10px; border-radius:20px; }
+    .badge-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .badge.present { background:var(--green-dim); color:var(--green); }
+    .badge.present .badge-dot { background:var(--green); }
+    .badge.late { background:rgba(240,165,0,.12); color:var(--amber); }
+    .badge.late .badge-dot { background:var(--amber); }
+    .badge.absent { background:var(--red-dim); color:var(--red); }
+    .badge.absent .badge-dot { background:var(--red); }
 
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 16px;
-      border-top: 1px solid var(--border);
-    }
+    /* ACTIONS */
+    .actions-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .action-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:20px; cursor:pointer; transition:all .2s; display:flex; flex-direction:column; gap:10px; }
+    .action-card:hover { border-color:var(--amber); background:var(--amber-dim); transform:translateY(-1px); }
+    .action-icon { width:36px; height:36px; border-radius:10px; background:var(--bg3); display:flex; align-items:center; justify-content:center; }
+    .action-card:hover .action-icon { background:rgba(240,165,0,.2); }
+    .action-name { font-size:14px; font-weight:500; color:var(--text); }
+    .action-desc { font-size:12px; color:var(--text3); }
 
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--bg3);
-    }
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--amber-dim);
-      border: 1.5px solid var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--amber);
-      flex-shrink: 0;
-      font-family: 'DM Mono', monospace;
-    }
-    .user-pill-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.2; }
-    .user-pill-role { font-size: 11px; color: var(--text3); }
+    /* MODAL */
+    .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.7); z-index:1000; justify-content:center; align-items:center; }
+    .modal.active { display:flex; }
+    .modal-content { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:28px; max-width:500px; width:90%; max-height:80vh; overflow-y:auto; }
+    .modal-header { font-size:20px; font-weight:600; margin-bottom:20px; color:var(--amber); }
+    .modal-body { color:var(--text2); line-height:1.6; }
+    .modal-close { margin-top:20px; padding:8px 16px; background:var(--amber); border:none; border-radius:8px; color:#000; cursor:pointer; font-weight:500; }
+    .profile-detail { margin:12px 0; padding:8px; border-bottom:1px solid var(--border); }
+    .profile-label { font-weight:600; color:var(--text); margin-bottom:4px; }
+    .profile-value { color:var(--text2); font-family:'DM Mono',monospace; }
 
-    /* ── MAIN ── */
-    .main {
-      flex: 1;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+    /* DOCUMENTS */
+    .upload-zone { background:var(--bg2); border:1.5px dashed var(--border2); border-radius:14px; padding:32px 24px; text-align:center; cursor:pointer; transition:all .2s; margin-bottom:20px; }
+    .upload-zone:hover,.upload-zone.drag-over { border-color:var(--amber); background:var(--amber-dim); }
+    .upload-form { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px; display:none; }
+    .upload-form.active { display:block; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-label { font-size:12px; color:var(--text3); font-weight:500; }
+    .form-input,.form-select,.form-textarea { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:13px; color:var(--text); font-family:'DM Sans',sans-serif; transition:border-color .15s; outline:none; width:100%; }
+    .form-input:focus,.form-select:focus,.form-textarea:focus { border-color:var(--amber); }
+    .form-select option { background:var(--bg3); }
+    .form-textarea { resize:vertical; min-height:72px; }
+    .preview-chip { display:flex; align-items:center; gap:10px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-bottom:14px; }
+    .preview-chip-name { font-size:13px; color:var(--text); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .preview-chip-size { font-size:11px; color:var(--text3); font-family:'DM Mono',monospace; }
+    .btn-row { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+    .btn { padding:8px 18px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; transition:all .15s; border:none; font-family:'DM Sans',sans-serif; }
+    .btn-primary { background:var(--amber); color:#000; }
+    .btn-primary:hover { background:var(--amber2); }
+    .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
+    .btn-ghost:hover { background:var(--bg3); color:var(--text); }
+    .filters-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .filter-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 13px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--text2); font-size:12px; font-weight:500; cursor:pointer; transition:all .15s; font-family:'DM Sans',sans-serif; }
+    .filter-chip:hover { border-color:var(--border2); color:var(--text); }
+    .filter-chip.active { background:var(--amber-dim); color:var(--amber); border-color:rgba(240,165,0,.3); }
+    .chip-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .docs-list { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+    .doc-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:16px 18px; display:flex; align-items:center; gap:14px; transition:all .2s; }
+    .doc-card:hover { border-color:var(--border2); background:var(--bg3); }
+    .doc-icon-box { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+    .doc-info { flex:1; min-width:0; }
+    .doc-name { font-size:14px; font-weight:500; color:var(--text); margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .doc-meta { font-size:12px; color:var(--text3); }
+    .doc-meta span { margin-right:12px; }
+    .doc-type-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:500; }
+    .doc-actions { display:flex; gap:6px; }
+    .icon-btn { width:30px; height:30px; border-radius:7px; border:1px solid var(--border); background:transparent; color:var(--text2); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all .15s; }
+    .icon-btn:hover { background:var(--bg3); color:var(--text); border-color:var(--border2); }
+    .icon-btn.del:hover { background:var(--red-dim); color:var(--red); border-color:rgba(248,81,73,.2); }
+    .stats-mini { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:20px; }
+    .stat-mini { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; text-align:center; }
+    .stat-mini-val { font-family:'DM Mono',monospace; font-size:20px; font-weight:500; line-height:1; }
+    .stat-mini-lbl { font-size:11px; color:var(--text3); margin-top:5px; }
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text3); }
+    .empty-state .empty-icon { font-size:36px; margin-bottom:12px; opacity:.4; }
+    .upload-progress { height:3px; background:var(--bg3); border-radius:2px; overflow:hidden; margin-top:10px; }
+    .upload-progress-bar { height:100%; background:var(--amber); border-radius:2px; transition:width .4s ease; width:0; }
 
-    /* ── TOPBAR ── */
-    .topbar {
-      padding: 20px 32px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .topbar-greeting { font-size: 14px; color: var(--text2); }
-    .topbar-greeting strong { color: var(--text); font-weight: 500; }
-    .topbar-right { display: flex; align-items: center; gap: 16px; }
-    #live-clock {
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      color: var(--amber);
-      background: var(--amber-dim);
-      padding: 5px 12px;
-      border-radius: 20px;
-      border: 1px solid rgba(240,165,0,0.2);
-    }
-    .topbar-date { font-size: 13px; color: var(--text3); }
+    /* TOAST */
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:12px 18px; font-size:13px; color:var(--text); display:flex; align-items:center; gap:10px; transform:translateY(80px); opacity:0; transition:all .3s; z-index:9999; max-width:320px; pointer-events:none; }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 
-    /* ── CONTENT ── */
-    .content { padding: 28px 32px; flex: 1; }
-
-    .section-title {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text3);
-      margin-bottom: 14px;
-    }
-
-    /* ── TODAY CARD ── */
-    .today-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 26px;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-    .today-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 4px; height: 100%;
-      background: var(--green);
-      border-radius: 4px 0 0 4px;
-    }
-    .today-status-dot {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 4px var(--green-dim);
-      flex-shrink: 0;
-    }
-    .today-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
-    .today-time { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); }
-    .today-sep { width: 1px; height: 40px; background: var(--border); margin: 0 4px; }
-    .today-badge {
-      margin-left: auto;
-      background: var(--green-dim);
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 20px;
-      border: 1px solid rgba(63,185,80,0.2);
-    }
-
-    /* ── STATS ── */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-    .stat-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      transition: border-color 0.2s;
-    }
-    .stat-card:hover { border-color: var(--border2); }
-    .stat-label { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
-    .stat-value { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; }
-    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 6px; }
-    .stat-bar { height: 3px; background: var(--bg3); border-radius: 2px; margin-top: 10px; overflow: hidden; }
-    .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
-
-    /* ── TABLE ── */
-    .table-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 24px;
-    }
-    .table-header {
-      padding: 16px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .table-title { font-size: 14px; font-weight: 500; color: var(--text); }
-    .table-filter {
-      display: flex;
-      gap: 8px;
-    }
-    .filter-btn {
-      font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text2);
-      cursor: pointer;
-      transition: all 0.15s;
-      font-family: 'DM Sans', sans-serif;
-    }
-    .filter-btn:hover, .filter-btn.active { background: var(--amber-dim); color: var(--amber); border-color: rgba(240,165,0,0.3); }
-
-    table { width: 100%; border-collapse: collapse; }
-    thead tr { background: var(--bg3); }
-    th {
-      text-align: left;
-      padding: 11px 22px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--text3);
-    }
-    td {
-      padding: 13px 22px;
-      font-size: 13px;
-      color: var(--text);
-      border-top: 1px solid var(--border);
-    }
-    tbody tr { transition: background 0.1s; }
-    tbody tr:hover { background: var(--bg3); }
-    .td-mono { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text2); }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 500;
-      padding: 3px 10px;
-      border-radius: 20px;
-    }
-    .badge-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .badge.present { background: var(--green-dim); color: var(--green); }
-    .badge.present .badge-dot { background: var(--green); }
-    .badge.late { background: rgba(240,165,0,0.12); color: var(--amber); }
-    .badge.late .badge-dot { background: var(--amber); }
-    .badge.absent { background: var(--red-dim); color: var(--red); }
-    .badge.absent .badge-dot { background: var(--red); }
-
-    .duration-chip {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--blue);
-      background: var(--blue-dim);
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-
-    /* ── ACTIONS ── */
-    .actions-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    .action-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .action-card:hover { border-color: var(--amber); background: var(--amber-dim); transform: translateY(-1px); }
-    .action-icon {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      background: var(--bg3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .action-card:hover .action-icon { background: rgba(240,165,0,0.2); }
-    .action-name { font-size: 14px; font-weight: 500; color: var(--text); }
-    .action-desc { font-size: 12px; color: var(--text3); }
-
-    /* ── ANIMATION ── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .content > * { animation: fadeUp 0.4s ease both; }
-    .content > *:nth-child(1) { animation-delay: 0.05s; }
-    .content > *:nth-child(2) { animation-delay: 0.1s; }
-    .content > *:nth-child(3) { animation-delay: 0.15s; }
-    .content > *:nth-child(4) { animation-delay: 0.2s; }
-    .content > *:nth-child(5) { animation-delay: 0.25s; }
-    .content > *:nth-child(6) { animation-delay: 0.3s; }
-
-    .empty-row td { text-align: center; color: var(--text3); padding: 32px; font-size: 13px; }
-
-    /* ── PAGINATION ── */
-    .table-footer {
-      padding: 12px 22px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text3);
-    }
-    .page-btns { display: flex; gap: 6px; }
-    .page-btn {
-      width: 28px; height: 28px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text2);
-      font-size: 12px;
-      cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
-      transition: all 0.15s;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .page-btn:hover { background: var(--bg3); color: var(--text); }
-    .page-btn.active { background: var(--amber-dim); color: var(--amber); border-color: rgba(240,165,0,0.3); }
-
-    /* Modal styles */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.7);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-    }
-    .modal.active {
-      display: flex;
-    }
-    .modal-content {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      max-width: 500px;
-      width: 90%;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 20px;
-      color: var(--amber);
-    }
-    .modal-body {
-      color: var(--text2);
-      line-height: 1.6;
-    }
-    .modal-close {
-      margin-top: 20px;
-      padding: 8px 16px;
-      background: var(--amber);
-      border: none;
-      border-radius: 8px;
-      color: #000;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .profile-detail {
-      margin: 12px 0;
-      padding: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .profile-label {
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .profile-value {
-      color: var(--text2);
-      font-family: 'DM Mono', monospace;
-    }
-    /* Animation pour le badge */
-    @keyframes badgePulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.2); background: var(--red); }
-      100% { transform: scale(1); }
-    }
-
-.nav-badge {
-    animation: badgePulse 0.5s ease;
-}
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes badgePulse { 0%{transform:scale(1)} 50%{transform:scale(1.2);background:var(--red)} 100%{transform:scale(1)} }
+    .content > * { animation:fadeUp .4s ease both; }
+    .content > *:nth-child(1){animation-delay:.05s}
+    .content > *:nth-child(2){animation-delay:.1s}
+    .content > *:nth-child(3){animation-delay:.15s}
+    .content > *:nth-child(4){animation-delay:.2s}
+    .content > *:nth-child(5){animation-delay:.25s}
+    .content > *:nth-child(6){animation-delay:.3s}
+    .nav-badge { animation:badgePulse .5s ease; }
   </style>
 </head>
 <body>
 
-<!-- ── SIDEBAR ── -->
 <aside class="sidebar">
   <div class="sidebar-logo">
     <span>FaceAttend</span>
     <small>Système de présence</small>
   </div>
-
   <div class="nav-section">Principal</div>
   <a class="nav-item active" href="#" data-page="dashboard">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-      <rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/>
-      <rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
-      <rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
-      <rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/></svg>
     Tableau de bord
   </a>
   <a class="nav-item" href="#" data-page="profile">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M2 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 13c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     Mon profil
   </a>
-
   <div class="nav-section">Présence</div>
   <a class="nav-item" href="#" data-page="history">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-      <rect x="1.5" y="2.5" width="13" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M5 1v3M11 1v3M1.5 6.5h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v3M11 1v3M1.5 6.5h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     Historique
     <span class="nav-badge" id="badge-count">—</span>
   </a>
   <a class="nav-item" href="#" data-page="work-hours">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M8 4.5V8l2.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     Heures de travail
   </a>
-
   <div class="nav-section">Outils</div>
   <a class="nav-item" href="#" data-page="documents">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-      <path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     Documents
   </a>
-  <a class="nav-item" href="#" data-page="notifications" style="position: relative;">
-    <svg class="icon" viewBox="0 0 16 16" fill="none">
-        <path d="M13 2.5L6 9.5l-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M2 13.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+  <a class="nav-item" href="#" data-page="notifications">
+    <svg class="icon" viewBox="0 0 16 16" fill="none"><path d="M13 2.5L6 9.5l-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 13.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     Notifications
-    <span id="notif-badge" class="nav-badge" style="display: none;">0</span>
+    <span id="notif-badge" class="nav-badge" style="display:none;">0</span>
   </a>
-
   <div class="sidebar-footer">
     <div class="user-pill">
       <div class="avatar" id="sidebar-initials">?</div>
@@ -543,27 +226,17 @@
   </div>
 </aside>
 
-<!-- ── MAIN ── -->
 <div class="main">
-
-  <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-greeting">
-      Bonjour, <strong id="topbar-name">—</strong> 👋
-    </div>
+    <div class="topbar-greeting">Bonjour, <strong id="topbar-name">—</strong> 👋</div>
     <div class="topbar-right">
       <span class="topbar-date" id="topbar-date">—</span>
       <span id="live-clock">--:--:--</span>
     </div>
   </div>
-
-  <!-- CONTENT -->
-  <div class="content" id="main-content">
-    <!-- Dynamic content will be loaded here -->
-  </div>
+  <div class="content" id="main-content"></div>
 </div>
 
-<!-- Modal -->
 <div id="modal" class="modal">
   <div class="modal-content">
     <div class="modal-header" id="modal-title"></div>
@@ -572,475 +245,577 @@
   </div>
 </div>
 
+<div class="toast" id="toast">
+  <span class="toast-dot" id="toast-dot"></span>
+  <span id="toast-msg"></span>
+</div>
+
 <script>
-  // ── DATA FROM FLASK ──
   const USER_NAME  = "{{ user[0] if user else 'Utilisateur' }}";
   const USER_EMAIL = "{{ user[1] if user else '' }}";
   const ATTENDANCE = {{ attendance | tojson | safe if attendance else '[]' }};
-
-  // ── NOTIFICATION FUNCTIONS (doivent être définies avant utilisation) ──
-  async function updateNotificationBadge() {
-    try {
-      const response = await fetch('/api/notifications/unread_count');
-      if (response.ok) {
-        const data = await response.json();
-        const badge = document.getElementById('notif-badge');
-        if (badge) {
-          if (data.count > 0) {
-            badge.textContent = data.count > 99 ? '99+' : data.count;
-            badge.style.display = 'inline-block';
-          } else {
-            badge.style.display = 'none';
-          }
-          console.log(`🔔 Badge: ${data.count} notification(s) non lue(s)`);
-        }
-      }
-    } catch(e) {
-      console.error("Erreur badge:", e);
-    }
-  }
-
-  async function initNotifications() {
-    await updateNotificationBadge();
-    setInterval(updateNotificationBadge, 30000);
-  }
 
   // ── UTILS ──
   function initials(name) {
     if (!name) return "?";
     return name.split(" ").slice(0,2).map(w=>w[0].toUpperCase()).join("");
   }
-
+  function escapeHtml(text) {
+    if (!text) return '';
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
   function calcDuration(cin, cout) {
     if (!cin || !cout) return "—";
     const [ch,cm] = cin.split(":").map(Number);
     const [oh,om] = cout.split(":").map(Number);
-    const diff = (oh*60+om) - (ch*60+cm);
+    const diff = (oh*60+om)-(ch*60+cm);
     if (diff <= 0) return "—";
     return `${Math.floor(diff/60)}h${String(diff%60).padStart(2,"0")}`;
   }
-
   function formatDate(d) {
-    const dt = new Date(d);
-    return dt.toLocaleDateString("fr-FR", {
-      weekday:"short", day:"2-digit", month:"short", year:"numeric"
-    });
+    return new Date(d).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
   }
-
   function statusLabel(s) {
-    return {present:"Présent", late:"Retard", absent:"Absent"}[s] || s;
+    return {present:"Présent",late:"Retard",absent:"Absent"}[s] || s;
+  }
+  function showToast(msg, type) {
+    const colors = {success:'var(--green)',warning:'var(--amber)',danger:'var(--red)',info:'var(--blue)'};
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-dot').style.background = colors[type] || 'var(--green)';
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
   }
 
   // ── CLOCK ──
   function updateClock() {
-    const now = new Date();
-    document.getElementById("live-clock").textContent =
-      now.toLocaleTimeString("fr-FR");
+    document.getElementById("live-clock").textContent = new Date().toLocaleTimeString("fr-FR");
   }
   updateClock();
   setInterval(updateClock, 1000);
 
-  // ── DATE ──
   document.getElementById("topbar-date").textContent =
-    new Date().toLocaleDateString("fr-FR", {
-      weekday:"long", day:"numeric", month:"long", year:"numeric"
-    });
+    new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
   // ── USER ──
-  const ini = initials(USER_NAME);
-  document.getElementById("sidebar-initials").textContent = ini;
+  document.getElementById("sidebar-initials").textContent = initials(USER_NAME);
   document.getElementById("sidebar-name").textContent = USER_NAME;
   document.getElementById("topbar-name").textContent = USER_NAME.split(" ")[0];
 
-  // ── STATS CORRIGÉES ──
+  // ── STATS ──
   const thisMonth = new Date().toISOString().slice(0,7);
   const monthly = ATTENDANCE.filter(r => r[0].startsWith(thisMonth));
-
-  // CORRECTION : Un employé en retard est quand même présent !
-  const presentCount = monthly.filter(r => r[3] === "present" || r[3] === "late").length;
-  const lateCount    = monthly.filter(r => r[3] === "late").length;
-  const absentCount  = monthly.filter(r => r[3] === "absent").length;
-
+  const presentCount = monthly.filter(r => r[3]==="present"||r[3]==="late").length;
+  const lateCount    = monthly.filter(r => r[3]==="late").length;
+  const absentCount  = monthly.filter(r => r[3]==="absent").length;
   const total = monthly.length;
-  const onTimeCount = monthly.filter(r => r[3] === "present").length;
-  const totalPresent = presentCount;
-  const punctualityRate = totalPresent > 0 ? Math.round((onTimeCount / totalPresent) * 100) : 0;
-
-  // Badge pour l'historique
+  const onTimeCount = monthly.filter(r => r[3]==="present").length;
+  const punctualityRate = presentCount > 0 ? Math.round((onTimeCount/presentCount)*100) : 0;
   document.getElementById("badge-count").textContent = ATTENDANCE.length;
 
-  console.log(`📊 Stats: Présents=${presentCount} (dont ${lateCount} retards), Absents=${absentCount}, Ponctualité=${punctualityRate}%`);
+  // ── NOTIFICATIONS ──
+  async function updateNotificationBadge() {
+    try {
+      const res = await fetch('/api/notifications/unread_count');
+      if (res.ok) {
+        const data = await res.json();
+        const badge = document.getElementById('notif-badge');
+        if (data.count > 0) {
+          badge.textContent = data.count > 99 ? '99+' : data.count;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    } catch(e) {}
+  }
+  async function initNotifications() {
+    await updateNotificationBadge();
+    setInterval(updateNotificationBadge, 30000);
+  }
 
   // ── TABLE FILTER ──
   let currentFilter = "all";
-
   function filterTable(filter, btn) {
     currentFilter = filter;
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     renderTable();
   }
-
   function renderTable() {
-    const filtered = currentFilter === "all"
-      ? ATTENDANCE
-      : ATTENDANCE.filter(r => r[3] === currentFilter);
-
+    const filtered = currentFilter==="all" ? ATTENDANCE : ATTENDANCE.filter(r=>r[3]===currentFilter);
     const tbody = document.getElementById("attendance-body");
-
-    if (filtered.length === 0) {
+    if (!tbody) return;
+    if (!filtered.length) {
       tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Aucune donnée</td></tr>`;
       return;
     }
-
     tbody.innerHTML = filtered.map(r => {
       const dur = calcDuration(r[1], r[2]);
       return `<tr>
         <td>${formatDate(r[0])}</td>
-        <td>${r[1] ? r[1].slice(0,5) : "—"}</td>
-        <td>${r[2] ? r[2].slice(0,5) : "—"}</td>
+        <td>${r[1]?r[1].slice(0,5):"—"}</td>
+        <td>${r[2]?r[2].slice(0,5):"—"}</td>
         <td>${dur}</td>
         <td>${statusLabel(r[3])}</td>
       </tr>`;
     }).join("");
   }
 
-  // ── PAGE NAVIGATION ──
-  function loadDashboard() {
-    const todayStr = new Date().toISOString().slice(0,10);
-    const todayRow = ATTENDANCE.find(r => r[0] === todayStr);
-
-    const todayCheckin = todayRow ? (todayRow[1]?.slice(0,5) || "—") : "Pas encore";
-    const todayCheckout = todayRow ? (todayRow[2]?.slice(0,5) || "En cours") : "—";
-    const todayDuration = todayRow ? calcDuration(todayRow[1], todayRow[2]) : "—";
-    const todayStatus = todayRow ? statusLabel(todayRow[3]) : "—";
-
-    const html = `
-      <div class="section-title">Aujourd'hui</div>
-      <div class="today-card" id="today-card">
-        <div class="today-status-dot"></div>
-        <div>
-          <div class="today-label">Check-in</div>
-          <div class="today-time" id="today-checkin">${todayCheckin}</div>
-        </div>
-        <div class="today-sep"></div>
-        <div>
-          <div class="today-label">Check-out</div>
-          <div class="today-time" id="today-checkout">${todayCheckout}</div>
-        </div>
-        <div class="today-sep"></div>
-        <div>
-          <div class="today-label">Durée</div>
-          <div class="today-time" id="today-duration">${todayDuration}</div>
-        </div>
-        <span class="today-badge" id="today-status-badge">${todayStatus}</span>
-      </div>
-
-      <div class="section-title">Ce mois-ci</div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Jours présent</div>
-          <div class="stat-value" id="stat-present" style="color:var(--green)">${presentCount}</div>
-          <div class="stat-sub" id="stat-present-sub">sur ${total} jours</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="bar-present" style="background:var(--green); width:${total > 0 ? (presentCount/total)*100 : 0}%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Taux de ponctualité</div>
-          <div class="stat-value" id="stat-rate" style="color:var(--amber)">${punctualityRate}%</div>
-          <div class="stat-sub">des arrivées à l'heure</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="bar-rate" style="background:var(--amber); width:${punctualityRate}%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Retards</div>
-          <div class="stat-value" id="stat-late" style="color:var(--amber2)">${lateCount}</div>
-          <div class="stat-sub">ce mois-ci</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="bar-late" style="background:var(--amber2); width:${total > 0 ? (lateCount/total)*100 : 0}%"></div></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Absences</div>
-          <div class="stat-value" id="stat-absent" style="color:var(--red)">${absentCount}</div>
-          <div class="stat-sub">ce mois-ci</div>
-          <div class="stat-bar"><div class="stat-bar-fill" id="bar-absent" style="background:var(--red); width:${total > 0 ? (absentCount/total)*100 : 0}%"></div></div>
-        </div>
-      </div>
-
-      <div class="table-card">
-        <div class="table-header">
-          <span class="table-title">Historique de présence</span>
-          <div class="table-filter">
-            <button class="filter-btn active" onclick="filterTable('all', this)">Tous</button>
-            <button class="filter-btn" onclick="filterTable('present', this)">Présent</button>
-            <button class="filter-btn" onclick="filterTable('late', this)">Retard</button>
-            <button class="filter-btn" onclick="filterTable('absent', this)">Absent</button>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr>
-          </thead>
-          <tbody id="attendance-body"></tbody>
-        </table>
-        <div class="table-footer">
-          <span id="table-info">${ATTENDANCE.length} entrées</span>
-        </div>
-      </div>
-
-      <div class="section-title">Actions rapides</div>
-      <div class="actions-grid" id="actions-grid"></div>
-    `;
-    document.getElementById("main-content").innerHTML = html;
-    renderTable();
-    
-    // Setup action cards
-    const actionsGrid = document.getElementById("actions-grid");
-    if (actionsGrid) {
-      actionsGrid.innerHTML = `
-        <div class="action-card" onclick="loadProfileModal()">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="var(--amber)" stroke-width="1.5"/><path d="M2.5 15c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="action-name">Voir le profil</div>
-          <div class="action-desc">Informations personnelles &amp; photo</div>
-        </div>
-        <div class="action-card" onclick="showNotification('Rapport mensuel téléchargé', 'info')">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="13" rx="2" stroke="var(--amber)" stroke-width="1.5"/><path d="M6 1v3M12 1v3M2 8h14" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="action-name">Rapport mensuel</div>
-          <div class="action-desc">Télécharger en PDF / Excel</div>
-        </div>
-        <div class="action-card" onclick="showNotification('Documents RH disponibles', 'info')">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v9M5.5 7.5L9 11l3.5-3.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="action-name">Documents RH</div>
-          <div class="action-desc">Contrats, fiches de paie</div>
-        </div>
-        <div class="action-card" onclick="loadNotifications()">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a5 5 0 100 10A5 5 0 009 2z" stroke="var(--amber)" stroke-width="1.5"/><path d="M4.5 13.5C3 14.5 2 16 2 16h14s-1-1.5-2.5-2.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="action-name">Notifications</div>
-          <div class="action-desc">Alertes &amp; messages RH</div>
-        </div>
-        <div class="action-card" onclick="loadWorkHoursModal()">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="var(--amber)" stroke-width="1.5"/><path d="M9 5.5V9l2.5 2" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
-          <div class="action-name">Heures de travail</div>
-          <div class="action-desc">Cumul hebdo &amp; mensuel</div>
-        </div>
-        <div class="action-card" onclick="window.location='/login'">
-          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3H3a1 1 0 00-1 1v10a1 1 0 001 1h4" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 5l4 4-4 4M16 9H7" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <div class="action-name" style="color:var(--red)">Déconnexion</div>
-          <div class="action-desc">Quitter la session</div>
-        </div>
-      `;
-    }
-  }
-
-  async function loadProfileModal() {
-    try {
-      const response = await fetch('/api/profile');
-      const profile = await response.json();
-      showModal("Mon Profil", `
-        <div class="profile-detail">
-          <div class="profile-label">Nom complet</div>
-          <div class="profile-value">${profile.name}</div>
-        </div>
-        <div class="profile-detail">
-          <div class="profile-label">Email</div>
-          <div class="profile-value">${profile.email}</div>
-        </div>
-        <div class="profile-detail">
-          <div class="profile-label">Rôle</div>
-          <div class="profile-value">${profile.role}</div>
-        </div>
-      `);
-    } catch(e) {
-      showModal("Mon Profil", `<div class="profile-value">${USER_NAME}<br>${USER_EMAIL}<br>Employé</div>`);
-    }
-  }
-
-  async function loadWorkHoursModal() {
-    try {
-      const response = await fetch('/api/work_hours');
-      const data = await response.json();
-
-      let planningHTML = "";
-
-      if (data.planning && data.planning.length > 0) {
-        planningHTML = data.planning.map(p => `
-          <div class="profile-detail">
-            <div class="profile-label">${p[0]}</div>
-            <div class="profile-value">${p[1]} → ${p[2]}</div>
-          </div>
-        `).join("");
-      } else {
-        planningHTML = `<div class="profile-value">Aucun planning disponible</div>`;
-      }
-
-      showModal("Heures de travail", `
-        <div class="profile-detail">
-          <div class="profile-label">Total heures travaillées</div>
-          <div class="profile-value">
-            ${data.total_hours}h ${data.total_minutes}min
-          </div>
-        </div>
-        <div class="profile-label" style="margin-top:15px;">Planning</div>
-        ${planningHTML}
-      `);
-    } catch (e) {
-      showModal("Heures de travail", "Erreur lors du chargement des données");
-    }
-  }
-
-  function loadHistory() {
-    const html = `
-      <div class="table-card">
-        <div class="table-header">
-          <span class="table-title">Historique complet des présences</span>
-          <div class="table-filter">
-            <button class="filter-btn active" onclick="filterTable('all', this)">Tous</button>
-            <button class="filter-btn" onclick="filterTable('present', this)">Présent</button>
-            <button class="filter-btn" onclick="filterTable('late', this)">Retard</button>
-            <button class="filter-btn" onclick="filterTable('absent', this)">Absent</button>
-          </div>
-        </div>
-        <table>
-          <thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr></thead>
-          <tbody id="attendance-body"></tbody>
-        </table>
-        <div class="table-footer"><span>${ATTENDANCE.length} entrées au total</span></div>
-      </div>
-    `;
-    document.getElementById("main-content").innerHTML = html;
-    renderTable();
-  }
-
-  function loadProfile() {
-    loadProfileModal();
-  }
-
-  function loadWorkHours() {
-    loadWorkHoursModal();
-  }
-
-  function loadDocuments() {
-    showModal("Documents", "Aucun document disponible pour le moment. Veuillez contacter les RH.");
-  }
-
-  async function loadNotifications() {
-    try {
-      const response = await fetch('/api/notifications');
-      const notifs = await response.json();
-      
-      if (notifs.length === 0) {
-        showModal("Notifications", "📭 Aucune notification pour le moment");
-        return;
-      }
-      
-      await fetch('/api/notifications/mark_all_read', { method: 'POST' });
-      updateNotificationBadge();
-      
-      let html = '<div style="max-height: 400px; overflow-y: auto;">';
-      
-      notifs.forEach(notif => {
-        const typeColors = {
-          'success': 'var(--green-dim)',
-          'warning': 'var(--amber-dim)',
-          'danger': 'var(--red-dim)',
-          'info': 'var(--blue-dim)'
-        };
-        const icons = {
-          'success': '✅',
-          'warning': '⚠️',
-          'danger': '❌',
-          'info': 'ℹ️'
-        };
-        const bgColor = typeColors[notif.type] || 'var(--bg3)';
-        const icon = icons[notif.type] || '📌';
-        const date = new Date(notif.created_at).toLocaleString('fr-FR');
-        
-        html += `
-          <div style="background: ${bgColor}; padding: 14px; margin-bottom: 12px; border-radius: 10px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-              <strong style="color: var(--text)">${icon} ${notif.type.toUpperCase()}</strong>
-              <small style="color: var(--text3)">${date}</small>
-            </div>
-            <div style="color: var(--text2); font-size: 13px; line-height: 1.5;">
-              ${notif.message}
-            </div>
-          </div>
-        `;
-      });
-      
-      html += '</div>';
-      showModal("Notifications", html);
-    } catch(e) {
-      console.error("Erreur notifications:", e);
-      showModal("Notifications", "❌ Erreur de chargement des notifications");
-    }
-  }
-
+  // ── MODAL ──
   function showModal(title, content) {
     document.getElementById("modal-title").textContent = title;
     document.getElementById("modal-body").innerHTML = content;
     document.getElementById("modal").classList.add("active");
   }
-
   function closeModal() {
     document.getElementById("modal").classList.remove("active");
   }
 
-  function showNotification(msg, type) {
-    alert(msg);
+  // ── DASHBOARD ──
+  function loadDashboard() {
+    const todayStr = new Date().toISOString().slice(0,10);
+    const todayRow = ATTENDANCE.find(r => r[0]===todayStr);
+    const todayCheckin  = todayRow ? (todayRow[1]?.slice(0,5)||"—") : "Pas encore";
+    const todayCheckout = todayRow ? (todayRow[2]?.slice(0,5)||"En cours") : "—";
+    const todayDuration = todayRow ? calcDuration(todayRow[1],todayRow[2]) : "—";
+    const todayStatus   = todayRow ? statusLabel(todayRow[3]) : "—";
+
+    document.getElementById("main-content").innerHTML = `
+      <div class="section-title">Aujourd'hui</div>
+      <div class="today-card">
+        <div class="today-status-dot"></div>
+        <div><div class="today-label">Check-in</div><div class="today-time">${todayCheckin}</div></div>
+        <div class="today-sep"></div>
+        <div><div class="today-label">Check-out</div><div class="today-time">${todayCheckout}</div></div>
+        <div class="today-sep"></div>
+        <div><div class="today-label">Durée</div><div class="today-time">${todayDuration}</div></div>
+        <span class="today-badge">${todayStatus}</span>
+      </div>
+      <div class="section-title">Ce mois-ci</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jours présent</div>
+          <div class="stat-value" style="color:var(--green)">${presentCount}</div>
+          <div class="stat-sub">sur ${total} jours</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--green);width:${total>0?(presentCount/total)*100:0}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Taux de ponctualité</div>
+          <div class="stat-value" style="color:var(--amber)">${punctualityRate}%</div>
+          <div class="stat-sub">des arrivées à l'heure</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--amber);width:${punctualityRate}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Retards</div>
+          <div class="stat-value" style="color:var(--amber2)">${lateCount}</div>
+          <div class="stat-sub">ce mois-ci</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--amber2);width:${total>0?(lateCount/total)*100:0}%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Absences</div>
+          <div class="stat-value" style="color:var(--red)">${absentCount}</div>
+          <div class="stat-sub">ce mois-ci</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--red);width:${total>0?(absentCount/total)*100:0}%"></div></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">Historique de présence</span>
+          <div class="table-filter">
+            <button class="filter-btn active" onclick="filterTable('all',this)">Tous</button>
+            <button class="filter-btn" onclick="filterTable('present',this)">Présent</button>
+            <button class="filter-btn" onclick="filterTable('late',this)">Retard</button>
+            <button class="filter-btn" onclick="filterTable('absent',this)">Absent</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr></thead>
+        <tbody id="attendance-body"></tbody></table>
+        <div class="table-footer"><span>${ATTENDANCE.length} entrées</span></div>
+      </div>
+      <div class="section-title">Actions rapides</div>
+      <div class="actions-grid">
+        <div class="action-card" onclick="loadProfileModal()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="3.5" stroke="var(--amber)" stroke-width="1.5"/><path d="M2.5 15c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Voir le profil</div><div class="action-desc">Informations personnelles</div>
+        </div>
+        <div class="action-card" onclick="navigateTo('documents')">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v9M5.5 7.5L9 11l3.5-3.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Mes documents</div><div class="action-desc">Uploader un justificatif</div>
+        </div>
+        <div class="action-card" onclick="loadNotifications()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a5 5 0 100 10A5 5 0 009 2z" stroke="var(--amber)" stroke-width="1.5"/><path d="M4.5 13.5C3 14.5 2 16 2 16h14s-1-1.5-2.5-2.5" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Notifications</div><div class="action-desc">Alertes &amp; messages RH</div>
+        </div>
+        <div class="action-card" onclick="loadWorkHoursModal()">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="var(--amber)" stroke-width="1.5"/><path d="M9 5.5V9l2.5 2" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Heures de travail</div><div class="action-desc">Cumul hebdo &amp; mensuel</div>
+        </div>
+        <div class="action-card" onclick="navigateTo('history')">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="13" rx="2" stroke="var(--amber)" stroke-width="1.5"/><path d="M6 1v3M12 1v3M2 8h14" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="action-name">Historique complet</div><div class="action-desc">Voir tous mes pointages</div>
+        </div>
+        <div class="action-card" onclick="window.location='/login'">
+          <div class="action-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3H3a1 1 0 00-1 1v10a1 1 0 001 1h4" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 5l4 4-4 4M16 9H7" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="action-name" style="color:var(--red)">Déconnexion</div><div class="action-desc">Quitter la session</div>
+        </div>
+      </div>
+    `;
+    renderTable();
   }
 
-  // Handle navigation
-  function setActiveNav(clickedItem) {
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.classList.remove('active');
-    });
-    clickedItem.classList.add('active');
+  function navigateTo(page) {
+    const item = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (item) item.click();
+  }
+
+  // ── PROFILE ──
+  async function loadProfileModal() {
+    try {
+      const res = await fetch('/api/profile');
+      const p = await res.json();
+      showModal("Mon Profil", `
+        <div class="profile-detail"><div class="profile-label">Nom complet</div><div class="profile-value">${escapeHtml(p.name)}</div></div>
+        <div class="profile-detail"><div class="profile-label">Email</div><div class="profile-value">${escapeHtml(p.email)}</div></div>
+        <div class="profile-detail"><div class="profile-label">Rôle</div><div class="profile-value">${escapeHtml(p.role)}</div></div>
+      `);
+    } catch(e) {
+      showModal("Mon Profil", `<div class="profile-value">${escapeHtml(USER_NAME)}<br>${escapeHtml(USER_EMAIL)}</div>`);
+    }
+  }
+  function loadProfile() { loadProfileModal(); }
+
+  // ── WORK HOURS ──
+  async function loadWorkHoursModal() {
+    try {
+      const res = await fetch('/api/work_hours');
+      const data = await res.json();
+      const planningHTML = data.planning && data.planning.length > 0
+        ? data.planning.map(p=>`<div class="profile-detail"><div class="profile-label">${p[0]}</div><div class="profile-value">${p[1]} → ${p[2]}</div></div>`).join("")
+        : `<div class="profile-value">Aucun planning disponible</div>`;
+      showModal("Heures de travail", `
+        <div class="profile-detail">
+          <div class="profile-label">Total heures travaillées</div>
+          <div class="profile-value">${data.total_hours}h ${data.total_minutes}min</div>
+        </div>
+        <div class="profile-label" style="margin-top:15px;font-weight:600;color:var(--text)">Planning</div>
+        ${planningHTML}
+      `);
+    } catch(e) {
+      showModal("Heures de travail", "Erreur lors du chargement des données");
+    }
+  }
+  function loadWorkHours() { loadWorkHoursModal(); }
+
+  // ── HISTORY ──
+  function loadHistory() {
+    document.getElementById("main-content").innerHTML = `
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">Historique complet des présences</span>
+          <div class="table-filter">
+            <button class="filter-btn active" onclick="filterTable('all',this)">Tous</button>
+            <button class="filter-btn" onclick="filterTable('present',this)">Présent</button>
+            <button class="filter-btn" onclick="filterTable('late',this)">Retard</button>
+            <button class="filter-btn" onclick="filterTable('absent',this)">Absent</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Durée</th><th>Statut</th></tr></thead>
+        <tbody id="attendance-body"></tbody></table>
+        <div class="table-footer"><span>${ATTENDANCE.length} entrées au total</span></div>
+      </div>`;
+    renderTable();
+  }
+
+  // ── NOTIFICATIONS ──
+  async function loadNotifications() {
+    try {
+      const res = await fetch('/api/notifications');
+      const notifs = await res.json();
+      if (!notifs.length) {
+        showModal("Notifications", "📭 Aucune notification pour le moment");
+        return;
+      }
+      await fetch('/api/notifications/mark_all_read', {method:'POST'});
+      updateNotificationBadge();
+      const typeColors = {success:'var(--green-dim)',warning:'var(--amber-dim)',danger:'var(--red-dim)',info:'var(--blue-dim)'};
+      const icons = {success:'✅',warning:'⚠️',danger:'❌',info:'ℹ️'};
+      const html = `<div style="max-height:400px;overflow-y:auto">`
+        + notifs.map(n=>`
+          <div style="background:${typeColors[n.type]||'var(--bg3)'};padding:14px;margin-bottom:12px;border-radius:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong style="color:var(--text)">${icons[n.type]||'📌'} ${n.type.toUpperCase()}</strong>
+              <small style="color:var(--text3)">${new Date(n.created_at).toLocaleString('fr-FR')}</small>
+            </div>
+            <div style="color:var(--text2);font-size:13px;line-height:1.5">${escapeHtml(n.message)}</div>
+          </div>`).join("") + `</div>`;
+      showModal("Notifications", html);
+    } catch(e) {
+      showModal("Notifications", "❌ Erreur de chargement des notifications");
+    }
+  }
+
+  // ── DOCUMENTS ──
+  const DOC_TYPES = {
+    medical: {label:'Médical',   icon:'🏥', bg:'rgba(88,166,255,.15)',  badge:'rgba(88,166,255,.12)',  color:'var(--blue)'},
+    absence: {label:'Absence',   icon:'❌', bg:'rgba(248,81,73,.12)',   badge:'rgba(248,81,73,.1)',    color:'var(--red)'},
+    retard:  {label:'Retard',    icon:'🕒', bg:'rgba(240,165,0,.12)',   badge:'rgba(240,165,0,.12)',   color:'var(--amber)'},
+    conge:   {label:'Congé',     icon:'📝', bg:'rgba(63,185,80,.12)',   badge:'rgba(63,185,80,.12)',   color:'var(--green)'},
+    autre:   {label:'Autre',     icon:'📁', bg:'rgba(163,113,247,.12)', badge:'rgba(163,113,247,.1)', color:'var(--purple)'}
+  };
+
+  let docFilter = 'all';
+  let allDocs = [];
+  let selectedFile = null;
+
+  function getExt(fname) { return fname.split('.').pop().toLowerCase(); }
+  const EXT_ICONS = {pdf:'📕',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',docx:'📘',doc:'📘'};
+
+  async function loadDocuments() {
+    document.getElementById("main-content").innerHTML = `
+      <div class="section-title">Mes documents</div>
+      <div class="stats-mini" id="doc-stats"></div>
+
+      <!-- Zone upload -->
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input-real').click()"
+           ondragover="event.preventDefault();this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="event.preventDefault();this.classList.remove('drag-over');onDocFileDrop(event)">
+        <div style="font-size:32px;margin-bottom:10px">📂</div>
+        <div style="font-size:14px;color:var(--text2);margin-bottom:6px"><strong style="color:var(--amber)">Cliquez pour choisir un fichier</strong> ou glissez-déposez</div>
+        <div style="font-size:12px;color:var(--text3)">PDF, JPG, PNG, DOCX — max 10 Mo</div>
+        <input type="file" id="file-input-real" accept=".pdf,.jpg,.jpeg,.png,.docx,.doc" style="display:none" onchange="onDocFileSelected(event)">
+      </div>
+
+      <!-- Formulaire upload -->
+      <div class="upload-form" id="doc-upload-form">
+        <div class="preview-chip" id="doc-preview-chip">
+          <span id="doc-preview-icon" style="font-size:20px">📄</span>
+          <span class="preview-chip-name" id="doc-preview-name">—</span>
+          <span class="preview-chip-size" id="doc-preview-size">—</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type de document *</label>
+            <select class="form-select" id="doc-type-select">
+              <option value="">— Sélectionner —</option>
+              <option value="medical">🏥 Certificat médical</option>
+              <option value="absence">❌ Justificatif d'absence</option>
+              <option value="retard">🕒 Justificatif de retard</option>
+              <option value="conge">📝 Demande de congé</option>
+              <option value="autre">📁 Autre document</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom du document</label>
+            <input type="text" class="form-input" id="doc-name-input" placeholder="Ex: Arrêt maladie 05/05">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Commentaire (optionnel)</label>
+          <textarea class="form-textarea" id="doc-comment-input" placeholder="Précisez la période, le motif…"></textarea>
+        </div>
+        <div class="upload-progress"><div class="upload-progress-bar" id="doc-progress-bar"></div></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="cancelDocUpload()">Annuler</button>
+          <button class="btn btn-primary" onclick="submitDocUpload()">📤 Envoyer le document</button>
+        </div>
+      </div>
+
+      <!-- Filtres + liste -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="section-title" style="margin:0">Historique des documents</div>
+        <div style="font-size:12px;color:var(--text3)" id="doc-count-label">—</div>
+      </div>
+      <div class="filters-row">
+        <button class="filter-chip active" onclick="setDocFilter('all',this)">Tous</button>
+        <button class="filter-chip" onclick="setDocFilter('medical',this)"><span class="chip-dot" style="background:var(--blue)"></span>Médical</button>
+        <button class="filter-chip" onclick="setDocFilter('absence',this)"><span class="chip-dot" style="background:var(--red)"></span>Absence</button>
+        <button class="filter-chip" onclick="setDocFilter('retard',this)"><span class="chip-dot" style="background:var(--amber)"></span>Retard</button>
+        <button class="filter-chip" onclick="setDocFilter('conge',this)"><span class="chip-dot" style="background:var(--green)"></span>Congé</button>
+        <button class="filter-chip" onclick="setDocFilter('autre',this)"><span class="chip-dot" style="background:var(--purple)"></span>Autre</button>
+      </div>
+      <div class="docs-list" id="docs-list"><div style="color:var(--text3);text-align:center;padding:32px">Chargement…</div></div>
+    `;
+
+    try {
+      const res = await fetch('/api/documents');
+      allDocs = await res.json();
+      renderDocStats();
+      renderDocList();
+    } catch(e) {
+      document.getElementById('docs-list').innerHTML =
+        `<div style="color:var(--red);text-align:center;padding:24px">❌ Erreur de chargement</div>`;
+    }
+  }
+
+  function renderDocStats() {
+    const counts = {medical:0,absence:0,retard:0,conge:0,autre:0};
+    allDocs.forEach(d => { if(counts[d.type]!==undefined) counts[d.type]++; });
+    document.getElementById('doc-stats').innerHTML = `
+      <div class="stat-mini"><div class="stat-mini-val" style="color:var(--text)">${allDocs.length}</div><div class="stat-mini-lbl">Total</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" style="color:var(--blue)">${counts.medical}</div><div class="stat-mini-lbl">Médical</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" style="color:var(--red)">${counts.absence}</div><div class="stat-mini-lbl">Absence</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" style="color:var(--amber)">${counts.retard}</div><div class="stat-mini-lbl">Retard</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" style="color:var(--green)">${counts.conge}</div><div class="stat-mini-lbl">Congé</div></div>
+    `;
+  }
+
+  function renderDocList() {
+    const filtered = docFilter==='all' ? allDocs : allDocs.filter(d=>d.type===docFilter);
+    const label = document.getElementById('doc-count-label');
+    if (label) label.textContent = `${filtered.length} document(s)`;
+    const list = document.getElementById('docs-list');
+    if (!list) return;
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><p>Aucun document dans cette catégorie</p></div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(doc => {
+      const t = DOC_TYPES[doc.type] || DOC_TYPES.autre;
+      const date = new Date(doc.uploaded_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+      return `<div class="doc-card">
+        <div class="doc-icon-box" style="background:${t.bg}">${t.icon}</div>
+        <div class="doc-info">
+          <div class="doc-name">${escapeHtml(doc.name)}</div>
+          <div class="doc-meta">
+            <span>📎 ${escapeHtml(doc.filename)}</span>
+            <span>${doc.size_kb||0} Ko</span>
+            <span>🗓 ${date}</span>
+            ${doc.comment ? `<span style="color:var(--text2)">${escapeHtml(doc.comment)}</span>` : ''}
+          </div>
+        </div>
+        <span class="doc-type-badge" style="background:${t.badge};color:${t.color}">${t.icon} ${t.label}</span>
+        <div class="doc-actions">
+          <button class="icon-btn" title="Télécharger" onclick="window.location='/api/documents/${doc.id}/download'">⬇️</button>
+          <button class="icon-btn del" title="Supprimer" onclick="deleteDoc(${doc.id})">🗑</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function setDocFilter(f, btn) {
+    docFilter = f;
+    document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDocList();
+  }
+
+  function onDocFileSelected(e) {
+    if (e.target.files[0]) showDocForm(e.target.files[0]);
+  }
+  function onDocFileDrop(e) {
+    const f = e.dataTransfer.files[0];
+    if (f) showDocForm(f);
+  }
+
+  function showDocForm(file) {
+    selectedFile = file;
+    const ext = getExt(file.name);
+    const icon = EXT_ICONS[ext] || '📄';
+    const sz = file.size > 1048576 ? `${(file.size/1048576).toFixed(1)} Mo` : `${Math.round(file.size/1024)} Ko`;
+    document.getElementById('doc-preview-icon').textContent = icon;
+    document.getElementById('doc-preview-name').textContent = file.name;
+    document.getElementById('doc-preview-size').textContent = sz;
+    document.getElementById('doc-name-input').value = file.name.replace(/\.[^.]+$/,'');
+    document.getElementById('doc-upload-form').classList.add('active');
+    document.getElementById('upload-zone').style.display = 'none';
+  }
+
+  function cancelDocUpload() {
+    selectedFile = null;
+    const form = document.getElementById('doc-upload-form');
+    const zone = document.getElementById('upload-zone');
+    if (form) form.classList.remove('active');
+    if (zone) zone.style.display = '';
+    document.getElementById('doc-type-select').value = '';
+    document.getElementById('doc-comment-input').value = '';
+    document.getElementById('file-input-real').value = '';
+    document.getElementById('doc-progress-bar').style.width = '0';
+  }
+
+  async function submitDocUpload() {
+    const type = document.getElementById('doc-type-select').value;
+    const name = document.getElementById('doc-name-input').value.trim();
+    const comment = document.getElementById('doc-comment-input').value.trim();
+    if (!type) { showToast('Veuillez choisir un type de document','warning'); return; }
+    if (!selectedFile) { showToast('Aucun fichier sélectionné','warning'); return; }
+
+    const bar = document.getElementById('doc-progress-bar');
+    bar.style.width = '30%';
+    setTimeout(()=>bar.style.width='70%', 300);
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('type', type);
+    formData.append('name', name || selectedFile.name);
+    formData.append('comment', comment);
+
+    try {
+      const res = await fetch('/api/documents/upload', {method:'POST', body:formData});
+      bar.style.width = '100%';
+      if (res.ok) {
+        setTimeout(async () => {
+          cancelDocUpload();
+          const res2 = await fetch('/api/documents');
+          allDocs = await res2.json();
+          renderDocStats();
+          renderDocList();
+          showToast('Document envoyé avec succès','success');
+        }, 400);
+      } else {
+        const err = await res.json();
+        bar.style.width = '0';
+        showToast(err.error || 'Erreur lors de l\'upload','danger');
+      }
+    } catch(e) {
+      bar.style.width = '0';
+      showToast('Erreur réseau','danger');
+    }
+  }
+
+  async function deleteDoc(id) {
+    if (!confirm('Supprimer ce document définitivement ?')) return;
+    try {
+      const res = await fetch(`/api/documents/${id}/delete`, {method:'POST'});
+      if (res.ok) {
+        allDocs = allDocs.filter(d=>d.id!==id);
+        renderDocStats();
+        renderDocList();
+        showToast('Document supprimé','danger');
+      }
+    } catch(e) {
+      showToast('Erreur lors de la suppression','danger');
+    }
+  }
+
+  // ── NAVIGATION ──
+  function setActiveNav(item) {
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
   }
 
   document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', (e) => {
+    item.addEventListener('click', e => {
       e.preventDefault();
       setActiveNav(item);
       const page = item.getAttribute('data-page');
-      
       switch(page) {
-        case 'dashboard':
-          loadDashboard();
-          break;
-        case 'profile':
-          loadProfile();
-          break;
-        case 'history':
-          loadHistory();
-          break;
-        case 'work-hours':
-          loadWorkHours();
-          break;
-        case 'documents':
-          loadDocuments();
-          break;
-        case 'notifications':
-          loadNotifications();
-          break;
-        default:
-          loadDashboard();
+        case 'dashboard':    loadDashboard(); break;
+        case 'profile':      loadProfile(); break;
+        case 'history':      loadHistory(); break;
+        case 'work-hours':   loadWorkHours(); break;
+        case 'documents':    loadDocuments(); break;
+        case 'notifications':loadNotifications(); break;
+        default:             loadDashboard();
       }
     });
   });
 
-  async function loadPlanning() {
-    const res = await fetch('/api/planning');
-    const data = await res.json();
-    showModal("Planning de travail", data.map(p => `
-      <div class="profile-detail">
-        <div class="profile-label">${p[0]}</div>
-        <div class="profile-value">${p[1]} → ${p[2]}</div>
-      </div>
-    `).join(""));
-  }
-
-  // Initialisation des notifications
+  // ── INIT ──
   initNotifications();
-
-  // Load initial dashboard
   loadDashboard();
 </script>
 </body>

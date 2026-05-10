@@ -52,15 +52,7 @@ CREATE TABLE IF NOT EXISTS logs (
 ''')
 
 # ================= DOCUMENTS =================
-c.execute('''
-CREATE TABLE IF NOT EXISTS documents (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    file_path TEXT,
-    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(user_id) REFERENCES users(id)
-)
-''')
+
 
 # ================= NOTIFICATIONS =================
 c.execute('''
@@ -90,6 +82,23 @@ CREATE TABLE IF NOT EXISTS planning (
     end_time TEXT
 )
 ''')
+# =======================================================#
+c.execute("DROP TABLE IF EXISTS documents")
+c.execute('''
+CREATE TABLE documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    name TEXT NOT NULL,
+    type TEXT CHECK(type IN ('medical','absence','retard','conge','autre')) DEFAULT 'autre',
+    filename TEXT,
+    filepath TEXT,
+    size_kb INTEGER DEFAULT 0,
+    comment TEXT,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+)
+''')
+print("✅ Table documents recréée avec toutes les colonnes")
 
 # ================= INSERT DEFAULT PLANNING =================
 

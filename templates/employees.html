@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employees</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+    <style>
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #111110;
+            color: #e8e6e0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1a1a18;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            border-right: 0.5px solid #2e2e2b;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            border-bottom: 0.5px solid #2e2e2b;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #f0b429;
+            text-align: center;
+        }
+
+        .sidebar nav {
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #888880;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar a:hover  { background: #242422; color: #e8e6e0; }
+        .sidebar a.active { background: #2a2200; color: #f0b429; }
+        .sidebar a i { font-size: 17px; opacity: 0.75; }
+
+        /* ── CONTENT ── */
+        .content {
+            margin-left: 220px;
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-header-left { display: flex; align-items: center; gap: 12px; }
+
+        .page-icon {
+            width: 42px;
+            height: 42px;
+            background: #2a2200;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f0b429;
+            font-size: 20px;
+        }
+
+        .page-header h1 { font-size: 20px; font-weight: 600; color: #e8e6e0; }
+        .page-header p  { font-size: 12px; color: #555550; margin-top: 2px; }
+
+        .count-badge {
+            background: #2a2200;
+            color: #f0b429;
+            border: 0.5px solid rgba(240,180,41,0.25);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        /* ── SEARCH BOX ── */
+        .search-card {
+            background: #1a1a18;
+            border: 0.5px solid #2e2e2b;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #444440;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px 0 38px;
+            background: #111110;
+            border: 0.5px solid #2e2e2b;
+            border-radius: 8px;
+            color: #e8e6e0;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-box input:focus {
+            border-color: #f0b429;
+            box-shadow: 0 0 0 3px rgba(240,180,41,0.08);
+        }
+
+        .search-box input::placeholder { color: #444440; }
+
+        .search-box button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 18px;
+            background: #f0b429;
+            color: #2a1800;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .search-box button:hover  { background: #e0a820; }
+        .search-box button:active { transform: scale(0.98); }
+        .search-box button i { font-size: 15px; }
+
+        /* ── TABLE CARD ── */
+        .table-card {
+            background: #1a1a18;
+            border: 0.5px solid #2e2e2b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-bottom: 0.5px solid #2e2e2b;
+            background: #141412;
+        }
+
+        .card-header i    { font-size: 17px; color: #f0b429; }
+        .card-header span { font-size: 13px; font-weight: 600; color: #aaa8a0; }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead tr { background: #141412; }
+
+        th {
+            padding: 11px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #444440;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            text-align: left;
+            border-bottom: 0.5px solid #2e2e2b;
+        }
+
+        td {
+            padding: 14px 20px;
+            font-size: 13px;
+            color: #aaa8a0;
+            border-bottom: 0.5px solid #1e1e1c;
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #1e1e1c; }
+
+        /* ID cell */
+        .id-chip {
+            font-family: monospace;
+            font-size: 11px;
+            color: #444440;
+            background: #111110;
+            border: 0.5px solid #2e2e2b;
+            border-radius: 5px;
+            padding: 3px 8px;
+        }
+
+        /* Employee cell */
+        .emp-cell  { display: flex; align-items: center; gap: 10px; }
+
+        .emp-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #2a2200;
+            color: #f0b429;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .emp-name { font-size: 13px; font-weight: 600; color: #e8e6e0; }
+
+        /* Email */
+        .email-val {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #666660;
+        }
+
+        .email-val i { font-size: 12px; color: #333330; }
+
+        /* Role badge */
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: capitalize;
+        }
+
+        .role-badge.employee {
+            background: #111110;
+            border: 0.5px solid #2e2e2b;
+            color: #888880;
+        }
+
+        .role-badge.hr {
+            background: #1e1510;
+            border: 0.5px solid rgba(240,180,41,0.2);
+            color: #f0b429;
+        }
+
+        .role-badge.admin {
+            background: #0f1a28;
+            border: 0.5px solid rgba(44,120,200,0.2);
+            color: #4a9edd;
+        }
+
+        /* Delete button */
+        .btn.delete {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(226,75,74,0.08);
+            color: #e24b4a;
+            border: 0.5px solid rgba(226,75,74,0.2);
+            padding: 6px 14px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn.delete:hover {
+            background: rgba(226,75,74,0.18);
+            border-color: rgba(226,75,74,0.4);
+        }
+
+        .btn.delete i { font-size: 13px; }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 48px 20px; color: #333330; }
+        .empty-state i { font-size: 38px; margin-bottom: 12px; display: block; }
+        .empty-state p { font-size: 13px; }
+
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <h2>HR PANEL</h2>
+    </div>
+    <nav>
+        <a href="/hr"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+        <a href="/hr/employees" class="active"><i class="ti ti-users"></i> Employees</a>
+        <a href="/hr/attendance"><i class="ti ti-calendar-check"></i> Attendance</a>
+        <a href="/hr/planning"><i class="ti ti-clipboard-list"></i> Planning</a>
+    </nav>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div class="page-header-left">
+            <div class="page-icon"><i class="ti ti-users"></i></div>
+            <div>
+                <h1>Employees</h1>
+                <p>Manage and review all employee accounts</p>
+            </div>
+        </div>
+        <span class="count-badge">
+            {% if employees %}{{ employees|length }}{% else %}0{% endif %} employees
+        </span>
+    </div>
+
+    <!-- SEARCH -->
+    <form class="search-card search-box" method="GET" action="/hr/employees">
+        <div class="search-wrap">
+            <i class="ti ti-search"></i>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by name or email..."
+                value="{{ search }}"
+            >
+        </div>
+        <button type="submit">
+            <i class="ti ti-search"></i> Search
+        </button>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-card">
+        <div class="card-header">
+            <i class="ti ti-table"></i>
+            <span>Employees list</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                {% for e in employees %}
+                <tr>
+                    <td><span class="id-chip">#{{ e[0] }}</span></td>
+                    <td>
+                        <div class="emp-cell">
+                            <div class="emp-avatar">{{ e[1][0]|upper }}</div>
+                            <span class="emp-name">{{ e[1] }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="email-val">
+                            <i class="ti ti-mail"></i> {{ e[2] }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="role-badge {{ e[3] }}">
+                            {% if e[3] == 'hr' %}
+                                <i class="ti ti-shield" style="font-size:11px;"></i>
+                            {% elif e[3] == 'admin' %}
+                                <i class="ti ti-crown" style="font-size:11px;"></i>
+                            {% else %}
+                                <i class="ti ti-user" style="font-size:11px;"></i>
+                            {% endif %}
+                            {{ e[3] }}
+                        </span>
+                    </td>
+                    <td>
+                        <a class="btn delete" href="/delete_employee/{{ e[0] }}">
+                            <i class="ti ti-trash"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if not employees %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="ti ti-users-off"></i>
+                            <p>No employees found{% if search %} for "{{ search }}"{% endif %}.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
