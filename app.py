@@ -11,9 +11,18 @@ import hashlib
 import threading
 import shutil
 from werkzeug.utils import secure_filename
+import time
 
 
 app = Flask(__name__)
+# ================================================================
+# EVALUATION METRICS
+# ================================================================
+total_tests = 0
+successful_recognitions = 0
+failed_recognitions = 0
+total_recognition_time = 0.0
+# ================================================================
 app.secret_key = "secret"
 
 db_lock = threading.Lock()
@@ -37,6 +46,30 @@ def init_db():
     c.execute("PRAGMA synchronous=NORMAL")
     conn.commit()
     conn.close()
+
+# ================================================================
+# EVALUATION FUNCTIONS
+# ================================================================
+def get_evaluation_metrics():
+    global total_tests
+    global successful_recognitions
+    global failed_recognitions
+    global total_recognition_time
+
+    accuracy = 0
+    avg_time = 0
+
+    if total_tests > 0:
+        accuracy = (successful_recognitions / total_tests) * 100
+        avg_time = total_recognition_time / total_tests
+
+    return {
+        "total_tests": total_tests,
+        "successful_recognitions": successful_recognitions,
+        "failed_recognitions": failed_recognitions,
+        "accuracy": round(accuracy, 2),
+        "average_recognition_time": round(avg_time, 2)
+    }
 
 # ================================================================
 # NOTIFICATIONS
@@ -321,65 +354,134 @@ def face_check():
 
 @app.route('/login_face', methods=['POST'])
 def login_face():
+
+    global total_tests
+    global successful_recognitions
+    global failed_recognitions
+    global total_recognition_time
+
     if "pending_user_id" not in session:
         return jsonify({"result": "Password required first"})
 
     data_json = request.get_json()
+
     if not data_json:
         return jsonify({"result": "No image data"})
+
     img_data = data_json.get("image")
+
     if not img_data:
         return jsonify({"result": "Image missing"})
 
     img_bytes = base64.b64decode(img_data.split(",")[1])
-    frame     = cv2.imdecode(np.frombuffer(img_bytes, np.uint8), cv2.IMREAD_COLOR)
+
+    frame = cv2.imdecode(
+        np.frombuffer(img_bytes, np.uint8),
+        cv2.IMREAD_COLOR
+    )
+
     if frame is None:
         return jsonify({"result": "Invalid image"})
 
     try:
-        result = DeepFace.find(img_path=frame, db_path="dataset",
-                               model_name="ArcFace", enforce_detection=False)
-        if len(result) > 0 and len(result[0]) > 0:
-            identity_path = result[0].iloc[0]["identity"]
-            email         = identity_path.split("\\")[1]
 
+        # =========================
+        # START EVALUATION
+        # =========================
+        start_time = time.time()
+
+        result = DeepFace.find(
+            img_path=frame,
+            db_path="dataset",
+            model_name="ArcFace",
+            enforce_detection=False
+        )
+
+        end_time = time.time()
+
+        recognition_time = end_time - start_time
+
+        total_tests += 1
+        total_recognition_time += recognition_time
+
+        print(f"Recognition Time: {recognition_time:.2f} seconds")
+
+        # =========================
+        # FACE FOUND
+        # =========================
+        if len(result) > 0 and len(result[0]) > 0:
+
+            identity_path = result[0].iloc[0]["identity"]
+
+            email = identity_path.split("\\")[1]
+
+            # Wrong account
             if email != session["pending_email"]:
+                failed_recognitions += 1
                 return jsonify({"result": "Face does not match account"})
 
             with db_lock:
+
                 conn = sqlite3.connect('database.db', timeout=20)
+
                 c = conn.cursor()
+
                 try:
-                    c.execute("SELECT * FROM users WHERE email=?", (email,))
+                    c.execute(
+                        "SELECT * FROM users WHERE email=?",
+                        (email,)
+                    )
+
                     user = c.fetchone()
+
                 except Exception:
                     return jsonify({"result": "Database error"})
+
                 finally:
                     conn.close()
 
             if not user:
+                failed_recognitions += 1
                 return jsonify({"result": "User not found"})
 
-            session["user_id"] = user[0]
-            session["user"]    = user[1]
-            session["role"]    = user[4]
+            # SUCCESS
+            successful_recognitions += 1
 
-            threading.Thread(target=mark_attendance, args=(user[0],)).start()
+            session["user_id"] = user[0]
+            session["user"] = user[1]
+            session["role"] = user[4]
+
+            threading.Thread(
+                target=mark_attendance,
+                args=(user[0],)
+            ).start()
 
             session.pop("pending_user_id", None)
-            session.pop("pending_email",   None)
-            session.pop("pending_role",    None)
+            session.pop("pending_email", None)
+            session.pop("pending_role", None)
 
             if user[4] == "admin":
                 return jsonify({"redirect": "/admin"})
+
             elif user[4] == "hr":
                 return jsonify({"redirect": "/hr"})
+
             else:
                 return jsonify({"redirect": "/employee"})
+
+        # =========================
+        # UNKNOWN FACE
+        # =========================
         else:
+            failed_recognitions += 1
             return jsonify({"result": "Unknown face"})
+
     except Exception as e:
+
+        failed_recognitions += 1
+
         print("ERROR:", e)
+
         return jsonify({"result": "error"})
 
 @app.route('/logout')
@@ -1024,6 +1126,16 @@ def delete_document(doc_id):
         finally:
             conn.close()
     return jsonify({"success": True})
+
+# ================================================================
+# EVALUATION API
+# ================================================================
+@app.route('/evaluation')
+def evaluation():
+
+    metrics = get_evaluation_metrics()
+
+    return jsonify(metrics)
 
 # ================================================================
 # SCHEDULER + RUN
