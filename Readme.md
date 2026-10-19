@@ -1,363 +1,247 @@
-👉 عندك Web App فيها:
+# 🔐 FaceAttend — Smart Biometric Attendance System
 
-🟢 Register
-المستخدم يدخل الاسم
-يفتح الكاميرا
-النظام يصور face
-يخزن الصور فـ dataset
-يخزن user فـ database
-🔴 Login
-المستخدم يفتح camera
-النظام يتعرف على الوجه
-إلا معروف → يدخل dashboard
-إلا لا → Unknown
-🟡 Dashboard
-صفحة user بعد login
-🧱 2. Architecture ديال المشروع
-Frontend (HTML/CSS/JS)
+## 📌 À propos du projet
+
+**FaceAttend** est une application web de gestion des présences des employés basée sur la **reconnaissance faciale**.
+
+Le système utilise une authentification en deux étapes :
+
+1. **Email + mot de passe**
+2. **Vérification du visage**
+
+Après authentification, le système enregistre automatiquement la présence de l'employé et détermine son statut selon son planning : **présent, en retard ou absent**.
+
+---
+
+## ✨ Fonctionnalités
+
+- 👤 Inscription des employés
+- 📷 Capture du visage avec la webcam
+- 🔐 Authentification par email et mot de passe
+- 🧠 Reconnaissance faciale avec **DeepFace + ArcFace**
+- ✅ Enregistrement automatique des présences
+- ⏰ Détection des retards selon le planning
+- ❌ Enregistrement automatique des absences
+- 📅 Gestion du planning de travail
+- 📊 Historique des présences
+- ⏱️ Calcul des heures travaillées
+- 👥 Gestion des rôles : Employee / HR / Admin
+- 📈 Dashboard employé
+
+---
+
+## 🧠 Comment fonctionne le système ?
+
+### Inscription
+
+```text
+Utilisateur
+    ↓
+Nom + Email + Password
+    ↓
+Enregistrement SQLite
+    ↓
+Capture Webcam
+    ↓
+Images du visage
+    ↓
+dataset/<email>/
+```
+
+### Connexion
+
+```text
+Email + Password
         ↓
-Backend (Python Flask)
+Vérification
         ↓
-AI Module (Face Recognition)
+Capture du visage
         ↓
-SQLite Database
+DeepFace + ArcFace
         ↓
-Dataset (images)
-🔥 3. Tools لي غادي تحتاج
-🧠 AI / Face
-Python
+Reconnaissance
+        ↓
+Présence / Retard
+        ↓
+Dashboard
+```
+
+À la fin de la journée, **APScheduler** vérifie les employés qui n'ont aucune présence enregistrée et les marque automatiquement comme **absents**.
+
+---
+
+## 🛠️ Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| Python | Langage principal |
+| Flask | Backend Web |
+| DeepFace | Reconnaissance faciale |
+| ArcFace | Modèle de reconnaissance |
+| OpenCV | Webcam et traitement d'images |
+| SQLite | Base de données |
+| APScheduler | Gestion automatique des absences |
+| HTML / CSS | Interface utilisateur |
+| JavaScript | Webcam et interactions frontend |
+
+---
+
+## 🏗️ Architecture
+
+```text
+HTML / CSS / JavaScript
+          ↓
+        Flask
+       ↙     ↘
+DeepFace       SQLite
+ArcFace        Database
 OpenCV
-face_recognition (deep learning)
-🌐 Backend
-Flask (مهم جداً)
-💾 Database
-SQLite
-🎨 Frontend
-HTML
-CSS
-JavaScript (camera access)
-📁 4. Structure ديال المشروع
-face_project/
+   ↓
+dataset/
+```
+
+---
+
+## 💾 Base de données
+
+Le projet utilise **SQLite** avec les principales tables :
+
+- `users` — utilisateurs et rôles
+- `attendance` — présences, retards et absences
+- `planning` — horaires des employés
+- `logs` — journal des actions
+- `documents` — documents
+- `notifications` — notifications
+- `embeddings` — données biométriques prévues par l'architecture
+
+---
+
+## 📁 Structure du projet
+
+```text
+deep_learning/
 │
-├── app.py                  # Flask server
-├── database.db             # SQLite
-│
-├── dataset/                # images ديال users
-│   └── sara/
-│
-├── encodings.pkl          # AI features
-│
-├── templates/             # HTML pages
-│   ├── login.html
-│   ├── register.html
-│   ├── home.html
+├── dataset/
+│   ├── ds_model_arcface_...
+│   ├── ds_model_arcface_...
+│   └── ds_model_facenet_...
 │
 ├── static/
-│   ├── js/
-│   ├── css/
 │
-├── ai/
-│   ├── encode.py
-│   ├── recognize.py
+├── templates/
+│   ├── admin_dashboard.html
+│   ├── attendance.html
+│   ├── employee_dashboard.html
+│   ├── employees.html
+│   ├── face_login.html
+│   ├── home.html
+│   ├── hr_dashboard.html
+│   ├── login.html
+│   ├── planning.html
+│   └── register.html
 │
-└── requirements.txt
-🟢 5. STEP BY STEP
-*********************************
-🟢 STEP 1: Install tools
-pip install flask opencv-python deepface numpy sqlite3
-pip install tensorflow opencv-python flask numpy
-pip install tf-keras
-********************************
-🟢 STEP 2: SQLite Database
+├── uploads/
+│   └── documents/
+│
+├── app.py
+├── database.db
+├── database.py
+├── encodings.pkl
+├── README.md
+├── requirements.txt
+└── run_once.py
+```
 
-📄 database.py
+---
 
-import sqlite3
+## ⚙️ Installation
 
-conn = sqlite3.connect('database.db')
-c = conn.cursor()
+### 1. Cloner le projet
 
-c.execute('''
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT
-)
-''')
+```bash
+git clone https://github.com/khawla858/deep_learning.git
+cd deep_learning
+```
 
-conn.commit()
-conn.close()
-🟢 STEP 3: Flask Backend (core)
+### 2. Créer l'environnement
 
-📄 app.py
+```bash
+conda create -n face python=3.10
+conda activate face
+```
 
-from flask import Flask, render_template, request, redirect
-import os
-import cv2
-import sqlite3
+### 3. Installer les dépendances
 
-app = Flask(__name__)
+```bash
+pip install flask opencv-python deepface numpy tensorflow tf-keras apscheduler
+```
 
-# home
-@app.route('/')
-def home():
-    return render_template('home.html')
+> SQLite est inclus avec Python, il n'est normalement pas nécessaire d'installer `sqlite3` avec pip.
 
+### 4. Initialiser la base de données
 
-# register page
-@app.route('/register')
-def register():
-    return render_template('register.html')
-
-
-# save user + capture images
-@app.route('/save_user', methods=['POST'])
-def save_user():
-    name = request.form['name']
-
-    # create folder dataset
-    path = f'dataset/{name}'
-    if not os.path.exists(path):
-        os.makedirs(path)
-
-    # save to database
-    conn = sqlite3.connect('database.db')
-    c = conn.cursor()
-    c.execute("INSERT INTO users (name) VALUES (?)", (name,))
-    conn.commit()
-    conn.close()
-
-    # capture camera
-    cap = cv2.VideoCapture(0)
-    count = 0
-
-    while count < 20:
-        ret, frame = cap.read()
-        if ret:
-            cv2.imwrite(f"{path}/img_{count}.jpg", frame)
-            count += 1
-
-    cap.release()
-
-    return "User Registered Successfully!"
-
-
-if __name__ == '__main__':
-    app.run(debug=True)
-🟢 STEP 4: Register HTML
-
-📄 templates/register.html
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Register</title>
-</head>
-<body>
-
-<h2>Register Face</h2>
-
-<form action="/save_user" method="POST">
-    <input type="text" name="name" placeholder="Enter name">
-    <button type="submit">Start Camera Register</button>
-</form>
-
-</body>
-</html>
-🟢 STEP 5: Home page
-<h1>Face Recognition System</h1>
-
-<a href="/register">Register</a>
-<a href="/login">Login</a>
-🧠 STEP 6: Encoding faces
-
-📄 ai/encode.py
-
-import face_recognition
-import os
-import pickle
-
-dataset_path = "dataset"
-encodings = []
-names = []
-
-for person in os.listdir(dataset_path):
-    person_path = os.path.join(dataset_path, person)
-
-    for img_name in os.listdir(person_path):
-        img_path = os.path.join(person_path, img_name)
-
-        image = face_recognition.load_image_file(img_path)
-        encoding = face_recognition.face_encodings(image)
-
-        if len(encoding) > 0:
-            encodings.append(encoding[0])
-            names.append(person)
-
-data = {"encodings": encodings, "names": names}
-
-with open("encodings.pkl", "wb") as f:
-    pickle.dump(data, f)
-🔴 STEP 7: Login (recognition)
-
-📄 ai/recognize.py
-
-import face_recognition
-import cv2
-import pickle
-
-data = pickle.load(open("encodings.pkl", "rb"))
-
-cap = cv2.VideoCapture(0)
-
-while True:
-    ret, frame = cap.read()
-
-    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
-    faces = face_recognition.face_locations(rgb)
-    encs = face_recognition.face_encodings(rgb, faces)
-
-    for enc, face in zip(encs, faces):
-        matches = face_recognition.compare_faces(data["encodings"], enc)
-
-        name = "Unknown"
-
-        if True in matches:
-            matchedIdx = matches.index(True)
-            name = data["names"][matchedIdx]
-
-        print("Detected:", name)
-
-    cv2.imshow("Login", frame)
-
-    if cv2.waitKey(1) == 27:
-        break
-
-cap.release()
-cv2.destroyAllWindows()
-🔴 STEP 8: Login HTML (simple)
-<h2>Login via Face</h2>
-<button onclick="start()">Start Camera Login</button>
-
-<script>
-function start(){
-    fetch('/login')
-}
-</script>
-🚀 6. How to RUN project
-🟢 Step 1
+```bash
 python database.py
-🟢 Step 2
+```
+
+### 5. Lancer l'application
+
+```bash
 python app.py
-🟢 Step 3
+```
 
-Open browser:
+Puis ouvrir :
 
-http://127.0.0.1:5000
-🟢 Step 4
+```text
+http://127.0.0.1:5000/login
+```
 
-Register user → camera → dataset
+---
 
-🟢 Step 5
+## 📊 Logique de présence
 
-Run encoding:
+Le statut de l'employé est calculé selon son planning :
 
-python ai/encode.py
-🟢 Step 6
+```text
+Connexion à l'heure      → PRESENT
+Retard > 10 minutes      → LATE
+Aucune présence du jour  → ABSENT
+```
 
-Login:
+L'historique est conservé dans la table `attendance`.
 
-python ai/recognize.py
-🎯 7. FINAL FLOW
-User → Register (camera)
-      ↓
-dataset/images saved
-      ↓
-encode.py
-      ↓
-encodings.pkl
-      ↓
-Login (camera)
-      ↓
-Match → User detected
-      ↓
-Home page
-🔥 8. Résumé simple
+---
 
-✔ Flask = web system
-✔ OpenCV = camera
-✔ face_recognition = AI brain
-✔ SQLite = users
-✔ dataset = images register
-///////////////////////////////////////////////////////////
-REGISTER:
-User name
-   ↓
-Webcam capture
-   ↓
-dataset/images
-   ↓
-SQLite user save
+## 🔒 Sécurité
+
+Les mots de passe sont stockés sous forme de hash et la reconnaissance faciale constitue une deuxième étape d'authentification.
+
+Les données locales sensibles ne doivent pas être publiées sur GitHub :
+
+```gitignore
+database.db
+dataset/
+__pycache__/
+*.pyc
+.env
+```
+
+---
+
+## 🚀 Améliorations futures
+
+- Dashboard RH complet
+- Dashboard administrateur
+- Gestion des congés
+- Modification des plannings
+- Export PDF / Excel
+- Notifications RH
+- Rapports mensuels
+- Statistiques de présence
+- Déploiement avec Docker
+
+---
 
 
-LOGIN:
-Webcam live
-   ↓
-Face detection
-   ↓
-Encoding
-   ↓
-Compare with dataset
-   ↓
-Auth result
 
-*************************************************************
-🟢 الحل 1: Download manual (أفضل حل)
-دخل لهذا الرابط فـ navigateur:
-
-👉
-https://github.com/serengil/deepface_models/releases/download/v1.0/arcface_weights.h5
-
-خليه يتحمّل حتى يكمل 100%
-🟢 الخطوة 2: حط الملف هنا
-
-دير dossier إلا ما كاينش:
-
-C:\Users\Khawla\.deepface\weights\
-
-وحط فيه:
-
-arcface_weights.h5
-
-📌 مهم بزاف الاسم يكون exact
-
-🟢 الخطوة 3: مسح أي تحميل ناقص
-
-سير ل:
-
-C:\Users\Khawla\.deepface\weights\
-
-إلى لقيتي:
-
-ملف ناقص
-أو 0KB
-أو corrupted
-
-❌ مسحو
-
-🟢 الخطوة 4: عاود شغل app
-python app.py
-
-👉 دابا:
-✔ ما غاديش يعاود download
-✔ غادي يخدم مباشرة
-
-⚠️ علاش كان كيعـاود كل مرة؟
-
-حيت:
-
-الملف ما تكملش ❌
-DeepFace كيشوفو ناقص → كيحاول يعاود download
-*********************************************
-pip install apscheduler
-***********************************
+Projet de Génie Informatique combinant **développement web, reconnaissance faciale et gestion intelligente des présences**.
