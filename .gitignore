@@ -1,0 +1,13 @@
+# Sensitive biometric data
+dataset/
+database.db
+uploads/
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.venv/
+venv/
