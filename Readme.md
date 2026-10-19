@@ -2,7 +2,7 @@
 
 ## 📌 À propos du projet
 
-**FaceAttend** est une application web de gestion des présences des employés basée sur la **reconnaissance faciale**.
+**FaceAttend** est une application web de gestion des présences des employés basée sur la **reconnaissance faciale** deep learning  CNN ==> DeepFace + ArcFace.
 
 Le système utilise une authentification en deux étapes :
 
